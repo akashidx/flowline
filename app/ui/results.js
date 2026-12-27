@@ -79,9 +79,9 @@
       }
       return {to:q.slice(1).map(n=>n.id),path};
     }
-    return {starts:Array.from(node.values()).filter(x=>x.edges.length).map(x=>x.id),paths};
+    return {node,starts:Array.from(node.values()).filter(x=>x.edges.length).map(x=>x.id),paths};
   }
-  function mount(root,{meta:m,api,lang='zh',report='',inp='',focus=null,isolated=false}) {
+  function mount(root,{meta:m,api,lang='zh',report='',inp='',focus=null,isolated=false,selectionHost=null}) {
     const zh=lang!=='en',t=(z,e)=>zh?z:e;
     const kinds={sys:t('全系统','System'),sub:t('子汇水区','Subcatchment'),node:t('节点','Node'),link:t('管段','Link')};
     const tabs={
@@ -93,11 +93,13 @@
     root.replaceChildren(dom);
     dom.innerHTML='<div class="rs-tabs"></div><div class="rs-body"><div class="rs-side"></div><div class="rs-main"></div></div>';
     const $=s=>dom.querySelector(s), side=$('.rs-side'), main=$('.rs-main');
-    let pane=m?'line':'report', serial=0, resize=null, profileGraph=null, station='', end='', index=0;
+    const fg=window.Flow7Figures,styles={},sides=new WeakMap();
+    let redraw=null,pieIndex=0;
+    let pane=m?.geometryOnly?'profile':m?'line':'report', serial=0, resize=null, profileGraph=null, customPipes=null, station='', end='', index=0;
     let picks=[], first=0,last=m?m.n-1:0, threshold=0, gap=0, grouped='time', reportSection='';
     const defaults = {sub:4,node:0,link:0,sys:4};
     const pick=(k,id,v)=>({kind:k,id:m.ids[k].includes(id)?id:m.ids[k][0],var:m.vars[k][v]?+v:defaults[k]});
-    if(m) {
+    if(m&&!m.geometryOnly) {
       const k=focus&&m.ids[focus.kind]?.length?focus.kind:'sys';
       picks.push(pick(k,focus?.id,focus?.var ?? (k==='sys'&&!m.ids.sub.length?9:defaults[k])));
     }
@@ -136,13 +138,14 @@
       main.innerHTML=`<div class="rs-row"><div><div class="rs-title">${esc(heading)}</div><div class="rs-note">${esc(note)}</div></div><div class="rs-spacer"></div><div class="rs-row rs-export">${csv?`<button class="rs-action rs-csv">${icon('save')}${t('导出 CSV','Export CSV')}</button>`:''}</div></div><div class="rs-content"></div>`;
       if(csv&&$('.rs-match'))arrangePairTools();
       if(csv) $('.rs-csv').onclick=()=>save('SWMM-'+pane,csv().map(row=>row.map(cell).join(',')).join('\r\n'));
+      if(csv)fg?.attach($('.rs-export'),main,csv,[heading,note].filter(Boolean).join(' · '),api);
       return $('.rs-content');
     }
     function showCards(items) {
       $('.rs-content').insertAdjacentHTML('beforebegin','<div class="rs-cards">'+items.map(a=>card(...a)).join('')+'</div>');
     }
     function nav() {
-      $('.rs-tabs').innerHTML=Object.entries(tabs).filter(([k])=>m?(!isolated||!['profile','report'].includes(k)):k==='report').map(([k,v])=>`<button data-tab="${k}" aria-pressed="${k===pane}">${icon(k)}${v}</button>`).join('');
+      $('.rs-tabs').innerHTML=Object.entries(tabs).filter(([k])=>m?.geometryOnly?k==='profile':m?(!isolated||!['profile','report'].includes(k)):k==='report').map(([k,v])=>`<button data-tab="${k}" aria-pressed="${k===pane}">${icon(k)}${v}</button>`).join('');
       $('.rs-tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{
         pane=b.dataset.tab;
         if(pane==='scatter'&&picks.length<2)addSeries(false);
@@ -157,10 +160,53 @@
       else if(i>=0)picks.push(pick(a.kind,a.id,i));
       else picks.push(pick(a.kind,a.id,a.var));
     }
+    function draftSelection(){
+      const name=pane,ticket=serial,original=styles[name]||fg.initial(m,name);
+      const items=picks.slice(0,name==='line'?6:2).map((p,slot)=>({
+        ...p,slot,axis:sides.get(p)||'',legend:name==='line'?original.lines[slot].name:''
+      }));
+      fg.seriesSelection({mode:name,owner:dom,m,inp,
+        title:name==='line'?t('设置整张过程线图','Time series settings'):t('设置散点图','Scatter settings'),
+        model:{begin:first,end:last,items,elapsed:selectionHost?.elapsed()||false},
+        canElapsed:name==='line'&&!!selectionHost?.clock,
+        active:()=>name===pane&&ticket===serial&&(!selectionHost||selectionHost.active()),
+        commit:x=>{
+          const next=x.items.map(o=>pick(o.kind,o.id,o.var));
+          const updated=fg.validate(original);
+          if(name==='line'){
+            const fresh=fg.initial(m,name);
+            const reorder=x.items.some((o,i)=>o.slot!==i);
+            const changed=reorder||next.length!==items.length||next.some((p,i)=>desc(p)!==desc(picks[i])||items[i].axis!==x.items[i].axis);
+            if(changed){updated.title='';updated.axes.forEach(a=>{a.min=a.max=a.step=a.name=''})}
+            else if(first!==x.begin||last!==x.end)updated.axes[0].min=updated.axes[0].max='';
+            updated.lines=fresh.lines.map((fallback,i)=>{
+              const o=x.items[i];
+              if(!o)return fallback;
+              const old=updated.lines[o.slot];
+              const same=old&&desc(next[i])===desc(picks[o.slot]);
+              return {...(old||fallback),name:o.legend,hide:same?old.hide:false};
+            });
+            // The next render reconstructs observation tags from the new
+            // primary object. Never attach a previous station's display name.
+            updated.tags=next.map(desc);
+          }else{
+            if(next.some((p,i)=>desc(p)!==desc(picks[i]))){
+              updated.title='';updated.lines[0].name='';
+              updated.axes.forEach(a=>{a.name=a.step=a.min=a.max=''});
+            }
+          }
+          x.items.forEach((o,i)=>sides.set(next[i],o.axis));
+          picks=next;first=x.begin;last=x.end;styles[name]=updated;
+          selectionHost?.commit(first,last,x.elapsed);render();
+        }
+      });
+    }
     function pickers(selected) {
       let html='';
       const byObject=pane==='table'&&grouped!=='time';
       const more=['line','table','freq','stats'].includes(pane)&&!byObject;
+      if(fg?.seriesSelection&&!isolated&&(pane==='line'||pane==='scatter'))
+        html+='<button type="button" class="rs-wide fg72launch">'+t('整窗设置…','Edit selection…')+'</button>';
       if(pane==='table')html+=`<label>${t('显示方式','View')}<select class="rs-mode">${opt('time',t('按时间','By time'),grouped==='time')}${opt('objects',t('按对象','By object'),grouped==='objects')}${opt('bars',t('对象排行图','Object ranking'),grouped==='bars')}</select></label><br>`;
       selected.forEach((p,i)=>{
         const ids=m.ids[p.kind];
@@ -168,6 +214,8 @@
           <label>${t('对象类型','Type')}<select data-field="kind">${Object.keys(kinds).filter(k=>m.ids[k].length).map(k=>opt(k,kinds[k],k===p.kind)).join('')}</select></label>
           ${p.kind==='sys'||byObject?'':`<label>${t('对象编号','Object ID')}<select data-field="id">${ids.map(id=>opt(id,id,id===p.id)).join('')}</select></label>`}
           <label>${t('结果变量','Variable')}<select data-field="var">${m.vars[p.kind].map((v,k)=>opt(k,v[zh?'zh':'en']+' ('+v.unit+')',k===p.var)).join('')}</select></label>
+          ${more&&(picks.length>1||['line','freq'].includes(pane))?`<div class="rs-sort7">${['line','freq'].includes(pane)?`<select title="${t('纵轴','Y axis')}" class="rs-yaxis7">${['', 'left','right'].map((k,j)=>opt(k,[t('自动轴','Auto axis'),t('左轴','Left axis'),t('右轴','Right axis')][j],(sides.get(p)||'')===k)).join('')}</select>`:''}
+          <button data-sort="-1" ${i?'':'disabled'} title="${t('上移序列','Move up')}">↑</button><button data-sort="1" ${i+1<picks.length?'':'disabled'} title="${t('下移序列','Move down')}">↓</button></div>`:''}
         </div>`;
       });
       if(more&&picks.length<6)html+=`<button class="rs-wide rs-add">${icon('plus')}${t('增加对比序列','Compare series')}</button>`;
@@ -179,6 +227,7 @@
       const allowStation=m?.job&&window.Station&&selected[0]?.kind==='node'&&!byObject;
       if(allowStation)html+='<br><br><button class="rs-wide rs-station rs-action">'+t('复核这个节点','Check this node')+'</button>';
       side.innerHTML=html;
+      if($('.fg72launch'))$('.fg72launch').onclick=draftSelection;
       if(allowStation)$('.rs-station').onclick=()=>window.Station.open({job:m.job,text:inp},selected[0].id);
       if($('.rs-mode'))$('.rs-mode').onchange=e=>{grouped=e.target.value;render();};
       if($('.rs-add'))$('.rs-add').onclick=()=>{addSeries();render();};
@@ -192,9 +241,38 @@
         $('.rs-full').onclick=()=>{first=0;last=m.n-1;render();};
       }
       side.querySelectorAll('.rs-pick').forEach((el,i)=>{
+        const ids=el.querySelector('[data-field=id]');
+        if(ids&&fg?.pickObject&&!isolated&&inp){
+          const choose=document.createElement('button');
+          choose.type='button';choose.className='rs-pick-map7';
+          choose.textContent=t('从地图选取','Pick on map');
+          ids.closest('label').after(choose);
+          choose.onclick=()=>{
+            const kind=selected[i].kind;
+            fg.pickObject({inp,kind,list:m.ids[kind],current:ids.value,apply:id=>{
+              if(!ids.isConnected)return;
+              ids.value=id;ids.dispatchEvent(new Event('change',{bubbles:true}));
+            }});
+          };
+        }
         const remove=el.querySelector('.rs-close');
-        if(remove)remove.onclick=()=>{picks.splice(i,1);render();};
-        el.querySelectorAll('select').forEach(s=>s.onchange=()=>{
+        if(remove)remove.onclick=()=>{
+          picks.splice(i,1);
+          for(const key of ['line','freq'])if(styles[key]){
+            const item=styles[key];item.lines.splice(i,1);item.lines.push(fg.initial(m,key).lines.at(-1));item.tags?.splice(i,1)
+          }
+          render();
+        };
+        for(const b of el.querySelectorAll('[data-sort]'))b.onclick=()=>{
+          const j=i+(+b.dataset.sort);
+          if(j<0||j>=picks.length)return;
+          [picks[j],picks[i]]=[picks[i],picks[j]];
+          for(const k of ['line','freq'])if(styles[k]){const a=styles[k].lines;[a[j],a[i]]=[a[i],a[j]];const tags=styles[k].tags;if(tags)[tags[i],tags[j]]=[tags[j],tags[i]]}
+          render();
+        };
+        const side7=el.querySelector('.rs-yaxis7');
+        if(side7)side7.onchange=()=>{sides.set(picks[i],side7.value);render()};
+        el.querySelectorAll('select[data-field]').forEach(s=>s.onchange=()=>{
           if(s.dataset.field==='kind') picks[i]=pick(s.value);
           else if(s.dataset.field==='id')picks[i].id=s.value;
           else picks[i].var=+s.value;
@@ -214,12 +292,17 @@
       return cache.get(key).slice(first,last+1);
     }
     function showTable(box,head,rows,onNode=null) {
+      const number=(v,k)=>{
+        const p=pane==='table'&&k?(grouped==='time'?picks[k-1]:{...picks[0],var:k-1}):null;
+        const digits=p&&p.kind!=='sys'&&window.Pro7?.digits?.(p.kind,p.var);
+        return Number.isInteger(digits)&&digits>=0&&digits<=12?v.toFixed(digits):fmt(v,7);
+      };
       let page=0,col=-1,dir=1;
       const pages=Math.max(1,Math.ceil(rows.length/150));
       const sc=document.createElement('div');sc.className='rs-scr';box.append(sc);
       const footer=document.createElement('div');footer.className='rs-row rs-pages';box.append(footer);
       function draw() {
-        sc.innerHTML=`<table><thead><tr>${head.map((h,i)=>`<th title="${t('点击排序','Sort')}">${esc(h)} ${col===i?(dir===1?'↑':'↓'):''}</th>`).join('')}</tr></thead><tbody>${rows.slice(page*150,page*150+150).map(r=>`<tr>${r.map(v=>'<td>'+esc(typeof v==='number'?fmt(v,7):v??'—')+'</td>').join('')}</tr>`).join('')}</tbody></table>`;
+        sc.innerHTML=`<table><thead><tr>${head.map((h,i)=>`<th title="${t('点击排序','Sort')}">${esc(h)} ${col===i?(dir===1?'↑':'↓'):''}</th>`).join('')}</tr></thead><tbody>${rows.slice(page*150,page*150+150).map(r=>`<tr>${r.map((v,k)=>'<td>'+esc(typeof v==='number'?number(v,k):v??'—')+'</td>').join('')}</tr>`).join('')}</tbody></table>`;
         if(onNode)sc.querySelectorAll('tbody td:first-child').forEach(td=>{
           const id=td.textContent,b=document.createElement('button');b.type='button';b.className='rs-node-check';
           b.textContent=id;b.title=t('复核节点 ','Check node ')+id;b.onclick=()=>onNode(id);td.replaceChildren(b)
@@ -250,6 +333,7 @@
       $('.rs-export').prepend(action);
       action.onclick=()=>{
         const svg=canvas.querySelector('svg');if(!svg)return;
+        if(svg.fg7)return save('SWMM-'+pane,fg.cloneChart(svg,$('.rs-title').textContent+' · '+$('.rs-title').nextElementSibling.textContent).outerHTML,'svg');
         const clone=svg.cloneNode(true);
         clone.querySelector('.rs-cross')?.remove();
         const h=+clone.getAttribute('height'),w=+clone.getAttribute('width');
@@ -274,7 +358,61 @@
       }));
       if(min>max){min=0;max=1;}
       if(max===min){min-=.5;max+=.5;}
+      const bounds=[[min,max],...axis];
+      if(fg){
+        const value=styles[pane]??=fg.initial(m,pane);
+        const tags=series.map(s=>s.name);
+        if(value.tags&&pane!=='profile'){
+          if(value.tags.some((x,i)=>tags[i]!==x)){
+            value.axes.forEach(q=>{q.name='';q.min=q.max=q.step=''});
+            value.title='';
+          }
+          tags.forEach((title,i)=>{if(value.tags[i]!==undefined&&value.tags[i]!==title){value.lines[i].name='';value.lines[i].hide=false}});
+        }
+        if(pane==='line'&&value.timeSpan!==undefined&&value.timeSpan!==first+'-'+last)
+          value.axes[0].min=value.axes[0].max='';
+        value.timeSpan=first+'-'+last;
+        value.tags=tags;
+        value.axes.forEach((a,i)=>{try{fg.scale(a,bounds[i])}catch{a.step=a.min=a.max=''}});
+        if(series.every((v,i)=>value.lines[i].hide))value.lines[0].hide=false;
+        const edit=document.createElement('button');edit.type='button';edit.className='rs-appearance7';
+        edit.textContent=t('图表定制','Options');$('.rs-export').prepend(edit);
+        edit.onclick=()=>fg.editor({m,pane,style:styles[pane],series,bounds,change:v=>{
+          if(!canvas.isConnected||!canvas.parentElement)return;
+          styles[pane]=v;v.timeSpan=first+'-'+last;v.tags=tags;draw();
+        }});
+        canvas.oncontextmenu=e=>{e.preventDefault();edit.click()};
+        redraw=draw;
+      }
       function draw() {
+        if(fg&&(!canvas.isConnected||canvas.clientWidth===0))return;
+        if(fg){
+          const style=styles[pane];
+          let pie=side.querySelector('.rs-pieset');
+          if(pane==='line'&&style.diagram==='pie'){
+            if(!pie){
+              pie=document.createElement('div');pie.className='rs-pieset';
+              pie.innerHTML='<strong>'+t('饼图 · 保存时刻','Pie · saved time')+'</strong><label>'+t('保存点序号','Saved point')+
+                 '<input class="rs-pie-index" type="number" min="'+(first+1)+'" max="'+(last+1)+'" step="1"></label>'+
+                 '<input aria-label="'+t('选时刻','Saved time')+'" class="rs-pie-range" type="range" min="'+first+'" max="'+last+'"><span class="rs-note"></span>';
+              side.prepend(pie);
+              const init=canvas.closest('.fp7panel');
+              if(!init)pieIndex=clamp(pieIndex,first,last);
+              const user=i=>{
+                pieIndex=clamp(Number.isInteger(i)?i:first,first,last);draw();
+                pie.dispatchEvent(new CustomEvent('pieclock7',{bubbles:true,detail:pieIndex}));
+              };
+              pie.querySelector('.rs-pie-index').onchange=e=>user(+e.target.value-1);
+              pie.querySelector('.rs-pie-range').oninput=e=>user(+e.target.value);
+            }
+            pie.querySelector('.rs-pie-index').value=pieIndex+1;
+            pie.querySelector('.rs-pie-range').value=pieIndex;
+            const label=pie.querySelector('span'),text=stamp(pieIndex);
+            if(label.textContent!==text)label.textContent=text;
+            canvas.pieClock7=i=>{if(i!==pieIndex&&Number.isInteger(i)&&i>=0&&i<m.n){pieIndex=i;draw()}};
+          }else{pie?.remove();canvas.pieClock7=null;}
+          return fg.render({canvas,line,style,series,pane,bounds,xLabel,yLabel,y2,xFormat,manual,tooltip,redraw:draw,position:pieIndex-first,date:i=>stamp(i+first)});
+        }
         const W=Math.max(200,canvas.clientWidth),H=Math.max(160,canvas.clientHeight);
         const L=68,T=26,R=W-(y2?72:38),B=H-43;
         const X=x=>L+(R-L)*(x-min)/(max-min);
@@ -345,7 +483,12 @@
           pop.style.top=Math.max(2,Math.min(T+5,H-pop.offsetHeight))+'px';
         };
       }
-      resize=new ResizeObserver(draw);resize.observe(canvas);draw();
+      let scheduled=false;
+      resize=new ResizeObserver(()=>{
+        if(scheduled)return;scheduled=true;
+        requestAnimationFrame(()=>{scheduled=false;if(canvas.isConnected&&canvas.clientWidth>0)draw()});
+      });
+      resize.observe(canvas);draw();
     }
     function correspondence(a,b) {
       let n=0,mx=0,my=0,vx=0,vy=0,cov=0,se=0,ae=0;
@@ -423,8 +566,9 @@
       }catch(e){warn(e);}finally{trigger.disabled=false;}
     }
     let observation=null;
+    const dismissed=new Set();
     function fileStatus(field,p,save){
-      const {stats:s,error,examples,line}=field;
+      const {stats:s,error,examples={},line}=field;
       const total=m.n;
       const labels={
         missing:t('缺测','Missing'),invalid:t('格式无效','Invalid'),
@@ -462,11 +606,11 @@
           strip+='<i data-rs="'+(filled[k]===n?'full':filled[k]?'some':'none')+'"></i>';
         }
         const from=field.header?' · '+esc(field.source):'';
-        const keyNote=field.binding?t('来源对象和变量标识已匹配，仍需核实所属工程。','Source object and variable match. Verify the project separately.'):
+        const keyNote=!Number.isInteger(field.index)?t('仅核对登记读数。未包含文件导入时剔除的原始记录。','Registered values only. Import exclusions are unavailable.'):field.binding?t('来源对象和变量标识已匹配，仍需核实所属工程。','Source object and variable match. Verify the project separately.'):
           field.legacy?t('已核对旧表首列的对象与变量。请另核实所属工程。','Original column name matches. Verify the project separately.'):
           t('此文件缺少可核验的对象和变量标识。请人工确认测点归属。','No verified source identity. Confirm the station and variable manually.');
         detail='<div class="rs-file-lead">'+t('匹配 ','Matched ')+s.matched+' / '+total+t(' 个保存时刻',' saved times')+'　'+fmt(100*s.matched/total,4)+'%</div>'+
-          '<div>'+t('读取第 ','Use column ')+(field.index+1)+t(' 列','')+from+'　·　'+t('数据行 ','Rows ')+s.rows+'</div>'+
+          '<div>'+(Number.isInteger(field.index)?t('读取第 ','Use column ')+(field.index+1)+t(' 列','')+from:t('登记值','Registered'))+'　·　'+t('数据行 ','Rows ')+s.rows+'</div>'+
           '<div class="rs-note">'+keyNote+'</div>'+
           '<div class="rs-file-strip" aria-hidden="true">'+strip+'</div><div class="rs-file-span"><span>'+stamp(0)+'</span><span>'+stamp(total-1)+'</span></div>'+
           '<div class="rs-note">'+t('深绿全匹配，浅绿部分匹配，灰色无配对。按整个保存时段统计。','Dark green covers all times, light green some, grey none. Full saved period.')+'</div>';
@@ -496,15 +640,41 @@
       box.showModal();
     }
     function compareButton(p) {
-      const key=JSON.stringify(p),current=observation?.key===key;
+      const key=JSON.stringify(p);
+      if(observation?.auto&&(key!==observation.key||picks.length>1))observation=null;
+      if(!isolated&&pane==='line'&&picks.length===1&&!dismissed.has(key)&&!observation){
+        const field=window.Flow7Analytics?.lookup(m,p);
+        if(field?.column.size){
+          const column=new Map();for(const [ms,y] of field.column)column.set((ms-epoch)/(m.step*1000),y);
+          observation={key,column,field,auto:true};
+        }
+      }
+      const current=observation?.key===key;
       const instruction=t('时间与实测值两列。单位请用 ','Use time and value in ')+esc(unit(p))+t('，示例如下。','. Example');
       side.insertAdjacentHTML('beforeend','<button class="rs-observe rs-wide">'+(current?t('移除实测数据','Remove observations'):t('对照实测 CSV','Compare observed CSV'))+'</button>'+
         (current?'<div class="rs-match"></div>':'<p class="rs-note">'+instruction+'<br>'+stamp(first)+',12.3</p>'));
       const ticket=serial;
       const button=$('.rs-observe');
       button.onclick=()=>read(false);button.readExample=()=>read(true);
+      if(!isolated&&window.Flow7Analytics){
+        const linked=window.Flow7Analytics.lookup(m,p);
+        if(current&&observation.field!==linked){
+          button.insertAdjacentHTML('afterend','<button class="rs-register7 rs-wide">'+t('在校准中登记此列','Register for calibration')+'</button>');
+          $('.rs-register7').onclick=()=>{
+            window.Flow7Analytics.register(m,p,observation.field);
+            observation.field=window.Flow7Analytics.lookup(m,p);
+            render();
+          };
+        }else if(!current&&linked){
+          button.insertAdjacentHTML('afterend','<button class="rs-recall7 rs-wide">'+t('载入已登记读数','Use registered readings')+'</button>');
+          $('.rs-recall7').onclick=()=>{
+            const column=new Map();for(const [ms,y] of linked.column)column.set((ms-epoch)/(m.step*1000),y);
+            observation={key,column,field:linked};render();
+          };
+        }
+      }
       async function read(lesson){
-        if(current){observation=null;render();return;}
+        if(current){dismissed.add(key);observation=null;render();return;}
         try{
           const raw=await api(lesson?'observedExample':'readObserved',{});
           if(raw==null||ticket!==serial||!dom.parentElement)return;
@@ -545,14 +715,14 @@
         const tag=t('全文件','Full file'),here=t('当前时段','Selection');
         const table=[keys,
           [tag,t('首条模拟序列','First model series'),title(p),unit(p)],
-          [tag,t('观测列号','Observation column'),field.index+1,field.source],
+          [tag,t('观测列号','Observation column'),(field.index??0)+1,field.source||t('登记值','Registered')],
           [tag,t('实测单位','Observation unit'),field.unitGiven||unit(p),field.unitGiven?t('表头','Header'):t('手动确认','Confirmed')],
           [tag,t('首次保存','First report'),stamp(0),t('模型时钟','Model clock')],
           [tag,t('保存间隔','Report interval'),m.step,'s'],
           [tag,t('输入记录','Input rows'),field.stats.rows,''],
           [tag,t('可用记录','Matched'),field.stats.matched,'']];
         for(const [key,zh,en] of [['missing','缺测','Missing'],['invalid','格式无效','Invalid'],['outside','保存时段外','Outside timespan'],['offGrid','不在保存时刻','Off grid'],['duplicates','同值重复','Duplicates']]){
-          table.push([tag,t(zh,en),field.stats[key],field.examples[key]?.length?t('示例行 ','Rows ')+field.examples[key].join(', '):'']);
+          table.push([tag,t(zh,en),field.stats[key],field.examples?.[key]?.length?t('示例行 ','Rows ')+field.examples[key].join(', '):'']);
         }
         table.push([here,t('开始','Start'),stamp(first),''],[here,t('结束','End'),stamp(last),''],
           [here,t('配对时刻','Paired'),c.n,t('保存时刻数 ','Saved times ')+c.span],
@@ -633,11 +803,26 @@
       if(axes.length>2){
         controls(t('比较序列','Compare series'),range).innerHTML=`<div class="rs-msg">${t('图表最多支持两种不同单位。请更换变量，或在数据表中查看。','Choose up to two units for a chart, or compare these values in the table.')}</div>`;return;
       }
+      const assignment=p.map(q=>sides.get(q)||'');
+      if(ob)assignment.push(assignment[0]);
+      const locked=[];
+      let conflict=false;
+      const fix=(i,j)=>{if(locked[j]!==undefined&&locked[j]!==units[i])conflict=true;locked[j]=units[i];return j;};
+      assignment.forEach((side,i)=>{if(side)fix(i,side==='right'?1:0)});
+      const axisList=assignment.map((side,i)=>side?+(side==='right'):locked.indexOf(units[i])>=0?locked.indexOf(units[i]):fix(i,locked[0]===undefined?0:1));
+      if(conflict){
+        controls(t('纵轴单位冲突','Axis unit conflict'),range).innerHTML='<div class="rs-msg">'+t('同一侧纵轴只能显示一种单位。请换到另一侧，或选择自动轴。','One unit per Y axis. Choose the other side or automatic axes.')+'</div>';return;
+      }
+      axes[0]=locked[0]??'';axes[1]=locked[1]===undefined?'':locked[1]||t('无量纲','Unitless');
       const series=columns.map((v,i)=>{
         const data=freq?stats[i].samples.slice().reverse().map((y,k)=>[100*(k+1)/(stats[i].n+1),y]):v.map((y,k)=>[k,y]);
-        return {name:names[i],color:tone[i]||'#c43b69',right:units[i]!==axes[0],data,style:i===a.length?'point':'line'};
+        return {name:names[i],unit:units[i],kind:p[i]?.kind,variable:p[i]?.var,id:p[i]?.id,color:tone[i]||'#c43b69',right:!!axisList[i],data,style:i===a.length?'point':'line'};
       });
-      const box=controls(namesOnly[0],range,freq?()=>[[t('序列','Series'),t('超越频率 (%)','Exceedance (%)'),t('数值','Value')],...series.flatMap(s=>s.data.map(d=>[s.name,...d]))]:()=>[exportHeader,...rows()]);
+      const box=controls(namesOnly[0],range,freq?()=>[[t('序列','Series'),t('超越频率 (%)','Exceedance (%)'),t('数值','Value')],...series.flatMap(s=>s.data.map(d=>[s.name,...d]))]:()=>{
+        const derived=styles.line;
+        if(fg&&derived&&derived.diagram!=='line')return fg.compositionRows(series,derived,pieIndex-first,i=>stamp(i+first));
+        return [exportHeader,...rows()];
+      });
       if(ob) {
         const c=correspondence(a[0],ob);
         showCards([[t('实测匹配','Matched samples'),c.n],['RMSE',fmt(c.rmse)],['MAE',fmt(c.mae)],['NSE',fmt(c.nse)],[t('相关系数','Pearson r'),fmt(c.r)]]);
@@ -649,10 +834,18 @@
       const locate=(x,s)=>clamp(freq?Math.round(x*(s.data.length+1)/100)-1:Math.round(x),0,Math.max(0,s.data.length-1));
       plot(box,series,{
         xLabel:freq?t('经验超越频率 (%)','Empirical exceedance (%)'):t('模型时间','Model time'),yLabel:axes[0],y2:axes[1],xRange:freq?[0,100]:[0,last-first],
-        xFormat:x=>freq?fmt(x):short(first+clamp(Math.round(x),0,last-first)),
+        xFormat:(x,mode='auto')=>{
+          if(freq)return fmt(x);
+          const i=first+clamp(Math.round(x),0,last-first);
+          if(mode==='step')return String(i+1);
+          if(mode==='dateTime')return stamp(i).slice(5);
+          if(mode==='time')return stamp(i).slice(11);
+          if(mode==='date')return stamp(i).slice(0,10);
+          return short(i);
+        },
         tooltip:x=>{
           const n=locate(x,series[0]);
-          return {x:freq?x:n,html:(freq?fmt(x,3)+' %':stamp(first+n))+series.map(s=>`<div>${dot(s.color)}${esc(s.name)} · ${fmt(s.data[locate(x,s)]?.[1],7)}</div>`).join('')};
+          return {x:freq?x:n,html:(freq?fmt(x,3)+' %':stamp(first+n))+series.map((s,i)=>styles[pane]?.lines?.[i]?.hide?'':`<div>${dot(styles[pane]?.lines?.[i]?.color||s.color)}${esc(s.name)} · ${fmt(s.data[locate(x,s)]?.[1],7)}</div>`).join('')};
         }
       });
       if(freq)box.insertAdjacentHTML('beforeend',`<div class="rs-note">${t('横轴采用降序秩次 / (有效数 + 1)。上方分位数按非超越概率计算。','Exceedance uses descending rank / (n + 1). Percentiles above are non-exceedance quantiles.')}</div>`);
@@ -703,56 +896,154 @@
       if(!station) station=starts.includes(focus?.id)?focus.id:starts[0];
       const map=paths(station);
       if(!map.to.includes(end))end=map.to.at(-1);
-      const pipes=map.path(end);
+      const manual=customPipes!==null;
+      const pipes=manual?customPipes:map.path(end);
+      if(manual&&pipes.length)end=pipes.at(-1).to.id;
       side.innerHTML=`<div class="rs-pick"><strong>${t('剖面路径','Profile route')}</strong>
         <label>${t('上游节点','Upstream node')}<select class="rs-start">${starts.map(id=>opt(id,id,id===station)).join('')}</select></label>
-        <label>${t('下游节点','Downstream node')}<select class="rs-end">${map.to.map(id=>opt(id,id,id===end)).join('')}</select></label></div>`;
-      $('.rs-start').onchange=e=>{station=e.target.value;end='';render();};
-      $('.rs-end').onchange=e=>{end=e.target.value;render();};
+        <label>${t('下游节点','Downstream node')}<select class="rs-end">${map.to.map(id=>opt(id,id,id===end)).join('')}</select></label>
+        <button class="rs-manual7" aria-pressed="${manual}">${manual?t('恢复自动寻路','Use shortest path'):t('手动逐段选择','Pick conduits manually')}</button>
+        <div class="rs-custom7"></div></div>`;
+      $('.rs-start').onchange=e=>{station=e.target.value;end='';customPipes=null;render()};
+      $('.rs-end').onchange=e=>{end=e.target.value;customPipes=null;render()};
+      const manualButton=$('.rs-manual7');
+      if(fg?.pickRoute){
+        const choose=document.createElement('button');
+        choose.type='button';choose.className='rs-pick-map7';
+        choose.textContent=t('在地图选取两点','Pick two on map');
+        manualButton.before(choose);
+        choose.onclick=()=>fg.pickRoute({inp,network:profileGraph,from:station,to:end,apply:(a,b)=>{
+          if(!choose.isConnected||pane!=='profile')return;
+          dom.dispatchEvent(new Event('routechanged7',{bubbles:true}));
+          station=a;end=b;customPipes=null;render();
+        }});
+      }
+      manualButton.dataset.path=JSON.stringify(manual?pipes.map(p=>p.id):null)
+      manualButton.onclick=()=>{customPipes=manual?null:[];render()};
+      const optionsFor=selected=>{
+        let visited=new Set([station,...selected.map(x=>x.to.id)])
+        let last=selected.at(-1)?.to||profileGraph.node.get(station.toUpperCase())
+        return last.edges.filter(e=>!visited.has(e.to.id))
+      }
+      manualButton.restorePipes=ids=>{
+        const tmp=[]
+        for(const id of ids){
+          const pipe=optionsFor(tmp).find(p=>p.id===id)
+          if(!pipe)return false
+          tmp.push(pipe)
+        }
+        customPipes=tmp;render();return true
+      }
+      if(manual){
+        const options=optionsFor(pipes)
+        $('.rs-end').disabled=true;
+        $('.rs-custom7').innerHTML=`<label>${t('下一条出流管段','Next outgoing conduit')}<select class="rs-segment7">${options.map((e,i)=>opt(i,e.id+' → '+e.to.id,!i)).join('')}</select></label>
+        <div class="rs-row"><button class="rs-append7" ${options.length?'':'disabled'}>${t('接入','Append')}</button><button class="rs-pop7" ${pipes.length?'':'disabled'}>${t('移除末段','Back')}</button></div>
+        <p class="rs-note">${t('只列出当前剖面可用、不会重复经过同一节点的顺向管段。','Only available downstream conduits without repeated nodes.')}</p>`
+        $('.rs-append7').onclick=()=>{const next=options[+$('.rs-segment7').value];if(next){customPipes=[...pipes,next];render()}}
+        $('.rs-pop7').onclick=()=>{customPipes=pipes.slice(0,-1);render()}
+        const box7=$('.rs-custom7');
+        box7.insertAdjacentHTML('beforeend','<details><summary>'+t('按管号编辑顺序','Edit conduit order')+'</summary>'+
+          '<p>'+t('每行一条管号，按上游至下游顺序。粘贴、调序或改写后点应用。','One ID per line in downstream order. Paste or reorder and apply.')+'</p>'+
+          '<textarea class="rs-draft7" spellcheck="false">'+esc(pipes.map(p=>p.id).join('\n'))+'</textarea>'+
+          '<button class="rs-commit7">'+t('应用序列','Apply IDs')+'</button><div role="status"></div></details>');
+        const draft=$('.rs-draft7');
+        draft.insertAdjacentHTML('beforebegin','<div class="rs-row">'+
+          [['add',t('插入','Insert')],['remove',t('移除','Remove')],['up','↑'],['down','↓'],['clear',t('清空','Clear')]].map(([id,txt])=>'<button data-shift7="'+id+'">'+txt+'</button>').join('')+'</div>');
+        const allLinks=[...profileGraph.node.values()].flatMap(n=>n.edges.map(e=>e.id));
+        draft.insertAdjacentHTML('beforebegin','<select class="rs-insert7">'+allLinks.map(x=>opt(x,x,x===options[0]?.id)).join('')+'</select>');
+        for(const b of box7.querySelectorAll('[data-shift7]'))b.onclick=()=>{
+          const items=draft.value?draft.value.split('\n'):[];
+          let i=draft.value.slice(0,draft.selectionStart).split('\n').length-1;
+          const act=b.dataset.shift7;
+          if(act==='add'){if(items.length&&draft.selectionStart===draft.value.length)i++;items.splice(i,0,$('.rs-insert7').value);}
+          else if(act==='clear')items.length=0;
+          else if(act==='remove')items.splice(i,1);
+          else{
+            const j=i+(act==='down'?1:-1);if(j<0||j>=items.length)return;
+            [items[i],items[j]]=[items[j],items[i]];i=j;
+          }
+          draft.value=items.join('\n');
+          const pos=items.slice(0,i).reduce((a,b)=>a+b.length+1,0);draft.focus();draft.setSelectionRange(pos,pos+(items[i]?.length||0));
+        };
+        $('.rs-commit7').onclick=()=>{
+          const ids=$('.rs-draft7').value.trim().split(/\s+/).filter(Boolean);
+          if(!ids.length||!manualButton.restorePipes(ids))box7.querySelector('[role=status]').textContent=t('管号不匹配、路径断开或重复，请检查起点和顺序。','Unknown, disconnected or repeated conduit. Check the start and sequence.');
+        };
+        if(!pipes.length){controls(tabs.profile).innerHTML=`<div class="rs-msg">${t('请从左侧选择管段，点击接入。','Choose the next conduit, then click Append.')}</div>`;return}
+      }
       if(!pipes.length){controls(tabs.profile).innerHTML=`<div class="rs-msg">${t('没有可到达的下游节点。','No downstream node available.')}</div>`;return;}
-      timeControl();
-      side.insertAdjacentHTML('beforeend',`<div class="rs-profile"><b>${t('管道顺序','Conduits')}</b><p>${pipes.map(e=>esc(e.id)).join(' → ')}</p><p class="rs-note">${t('按 INP 方向搜索报告内管道，优先连接段数最少的路径。节点水头之间为直线连接。','Follows reported conduits in their INP direction using the fewest links. Straight segments join node heads.')}</p></div>`);
-      const heads=await api('slice',{kind:'node',var:1,index});
+      if(!m.geometryOnly)timeControl();
+      side.insertAdjacentHTML('beforeend','<button class="rs-refresh7 rs-wide">'+t('刷新剖面','Refresh profile')+'</button>');
+      $('.rs-refresh7').onclick=render;
+      side.insertAdjacentHTML('beforeend',`<div class="rs-profile"><b>${t('管道顺序','Conduits')}</b><p>${pipes.map(e=>esc(e.id)).join(' → ')}</p><p class="rs-note">${manual?t('手动选段，节点水头之间为直线连接。','Manual path. Straight segments join reported heads.'):t('按 INP 方向搜索报告内管道，优先连接段数最少的路径。节点水头之间为直线连接。','Follows reported conduits in their INP direction using the fewest links. Straight segments join node heads.')}</p></div>`);
+      if(m.geometryOnly){
+        const note=side.querySelector('.rs-profile .rs-note');
+        note.textContent=t('静态底图按输入标高和管长绘制，未运行水力计算。顶高不详的节点只绘井底。','Geometry follows entered elevations and lengths. No routing. Unknown rims show only the invert.');
+        if(m.unknown.length||m.omitted)note.textContent+=' '+t('仅绘管底 ','Invert only ')+m.unknown.length+t(' 条，无法绘制 ',' · omitted ')+m.omitted;
+      }
+      if(fg&&!m.geometryOnly)side.querySelector('.rs-profile').insertAdjacentHTML('beforeend','<p class="rs-note">'+t('管内着色按端点水头直线裁切，仅为示意，不代表管内实测或淹没深度。','Shading clips the straight head segment at the conduit boundaries. It is schematic, not measured flow or flood depth.')+'</p>');
+      const heads=m.geometryOnly?{}:await api('slice',{kind:'node',var:1,index});
       if(serial!==n)return;
       let length=0;
       const nodes=[pipes[0].from,...pipes.map(e=>e.to)];
       const row=nodes.map((v,i)=>{
         if(i)length+=pipes[i-1].p[4];
-        return {id:v.id,x:length,z:v.p[1],top:v.p[1]+v.p[2],h:heads[v.id]};
+        return {id:v.id,x:length,z:v.p[1],top:v.p[2]==null?null:v.p[1]+v.p[2],h:m.geometryOnly?null:heads[v.id]};
       });
       const band=pipes.map((e,i)=>[row[i].z+e.p[1],row[i+1].z+e.p[2],e.p[3]]);
       const u=m.vars.node[1].unit;
       const h=[t('节点','Node'),t('里程','Station'),t('井底','Invert'),t('节点顶','Rim'),t('水头','Head')].map((v,i)=>v+(i?' ('+u+')':''));
-      const box=controls(station+' → '+end,stamp(index)+'   ·   '+pipes.length+t(' 条管道',' conduits'),()=>[h,...row.map(v=>[v.id,v.x,v.z,v.top,v.h])]);
+      const note=m.geometryOnly?t('静态 INP · 未计算','Static INP · no run'):stamp(index);
+      const box=controls(station+' → '+end,note+'   ·   '+pipes.length+t(' 条管道',pipes.length===1?' conduit':' conduits'),()=>m.geometryOnly?[h.slice(0,4),...row.map(v=>[v.id,v.x,v.z,v.top])]:[h,...row.map(v=>[v.id,v.x,v.z,v.top,v.h])]);
       const series=[
         {name:t('水力坡线','Hydraulic grade'),color:'#1682c2',data:row.map(v=>[v.x,v.h])},
         {name:t('节点顶标高','Node rim'),color:'#a17d55',data:row.map(v=>[v.x,v.top])},
         {name:t('井底及管道轮廓','Inverts & conduits'),color:'#718797',data:row.map(v=>[v.x,v.z]).concat(band.flatMap(([a,b,d])=>[[0,a],[0,b],[0,a+d],[0,b+d]]))}
       ];
+      if(m.geometryOnly)series.shift();
       plot(box,series,{xRange:[0,length],xLabel:h[1],yLabel:t('高程','Elevation')+' ('+u+')',
-        manual:({X,Y,txt})=>{
-          let shape=`<polyline points="${row.map(v=>X(v.x)+','+Y(v.top)).join(' ')}" fill="none" stroke="#a17d55" stroke-width="1.5" stroke-dasharray="5 3"/>`;
+        manual:({X,Y,txt,s=null,labels=null})=>{
+          let shape='';
+          if(!s?.pipesOnly)row.forEach((v,i)=>{
+            if(!i||v.top==null||row[i-1].top==null)return;
+            shape+='<path d="M'+X(row[i-1].x)+' '+Y(row[i-1].top)+'L'+X(v.x)+' '+Y(v.top)+'" stroke="#a17d55" stroke-width="1.5" stroke-dasharray="5 3"/>';
+          });
           band.forEach(([a,b,d],i)=>{
             const x=X(row[i].x),r=X(row[i+1].x);
-            shape+=`<polygon points="${x},${Y(a)} ${x},${Y(a+d)} ${r},${Y(b+d)} ${r},${Y(b)}" stroke="#738899" fill="#e8eff3" />`;
+            const poly=(p,q,color,opacity=1)=>'<polygon points="'+x+','+Y(a)+' '+x+','+Y(p)+' '+r+','+Y(q)+' '+r+','+Y(b)+'" stroke="#738899" fill="'+color+'" fill-opacity="'+opacity+'"/>';
+            shape+=poly(a+d,b+d,s?.pipe||'#e8eff3');
+            if(s&&valid(row[i].h)&&valid(row[i+1].h)){
+              // Clip the straight head segment to the interior, including a crossing of crown or invert.
+              const ha=row[i].h-a,hb=row[i+1].h-b;
+              const at=[0,...(ha===hb?[]:[-ha/(hb-ha),(d-ha)/(hb-ha)]).filter(q=>q>0&&q<1).sort((a,b)=>a-b),1];
+              const pts=at.map(q=>(x+q*(r-x))+','+Y(a+q*(b-a)+clamp(ha+q*(hb-ha),0,d)));
+              shape+='<polygon points="'+x+','+Y(a)+' '+pts.join(' ')+' '+r+','+Y(b)+'" fill="'+s.water+'" opacity=".44"/>';
+            }
           });
           let prev=-Infinity;
           row.forEach(v=>{
             const x=X(v.x);
-            shape+=`<path d="M${x} ${Y(v.z)}V${Y(v.top)}" stroke="#7e93a0" stroke-width="6"/>`;
-            if(x-prev>Math.max(44,v.id.length*8)) {shape+=txt(x,Y(v.top)-9,v.id,'middle','#354d60');prev=x;}
+            if(!s?.pipesOnly&&v.top!=null)shape+=`<path d="M${x} ${Y(v.z)}V${Y(v.top)}" stroke="#7e93a0" stroke-width="6"/>`;
+            if(x-prev>Math.max(44,v.id.length*(s?.nodeSize||11)*.7)){
+              if(labels)labels(x,Y(v.top??v.z),v.id);
+              else shape+=txt(x,Y(v.top)-9,v.id,'middle','#354d60');
+              prev=x;
+            }
           });
+          if(s?.pipesOnly||m.geometryOnly)return shape;
           let d='',start=true;
           row.forEach(v=>{
             if(!valid(v.h)){start=true;return;}
             const x=X(v.x),y=Y(v.h);
             d+=(start?'M':'L')+x+' '+y;start=false;
-            shape+=`<circle cx="${x}" cy="${y}" r="3.5" fill="#1682c2"/>`;
+            shape+=`<circle cx="${x}" cy="${y}" r="3.5" fill="${s?.water||'#1682c2'}"/>`;
           });
-          return shape+`<path d="${d}" stroke="#1682c2" stroke-width="2.5" fill="none"/>`;
+          return shape+`<path d="${d}" stroke="${s?.water||'#1682c2'}" stroke-width="${s?.lines[0].width||2.5}" fill="none"/>`;
         },
         tooltip:x=>{
           const v=row.reduce((b,r)=>Math.abs(x-r.x)<Math.abs(x-b.x)?r:b,row[0]);
+          if(m.geometryOnly)return {x:v.x,html:'<b>'+esc(v.id)+' · '+fmt(v.x)+' '+esc(u)+'</b><div>'+esc(h[2])+' · '+fmt(v.z)+'</div>'};
           return {x:v.x,html:`<b>${esc(v.id)} · ${fmt(v.x)} ${esc(u)}</b><div>${esc(h[4])} · ${fmt(v.h)}</div><div>${esc(h[2])} · ${fmt(v.z)}</div>`};
         }
       });
@@ -941,6 +1232,7 @@
       side.innerHTML=`<strong>${t('报告目录','Contents')}</strong><br><br>${[[0,t('报告首页','First line')],...sections].map(([i,v])=>`<button class="rs-find" data-row="${i}">${esc(v)}</button>`).join('')}`;
       $('.rs-export').innerHTML=`<button class="rs-action">${icon('save')}${t('导出报告','Save report')}</button>`;
       $('.rs-export button').onclick=()=>save('SWMM-report',report,'rpt');
+      fg?.attach($('.rs-export'),main,()=>report,t('运行报告','Status report'),api);
       if(tables.length) {
         $('.rs-export').insertAdjacentHTML('afterbegin',`<button class="rs-report-tables">${icon('table')}${t('查看汇总表','Summary tables')}</button>`);
         $('.rs-report-tables').onclick=()=>{reportSection=tables[0].key;render();};
@@ -976,7 +1268,7 @@
     }
     async function render() {
       const n=++serial;
-      resize?.disconnect();resize=null;
+      resize?.disconnect();resize=null;redraw=null;
       const top=side.scrollTop;
       nav();main.innerHTML=`<div class="rs-msg">${t('正在读取结果…','Reading results…')}</div>`;
       try {
@@ -993,7 +1285,7 @@
       }finally{if(serial===n)side.scrollTop=top;}
     }
     render();
-    return {destroy(){resize?.disconnect();serial++;dom.remove();}};
+    return {style(change){if(!redraw||!styles[pane])return;change(styles[pane]);redraw()},destroy(){resize?.disconnect();serial++;dom.remove();}};
   }
-  window.Results={mount};
+  window.Results={mount,graph};
 })();

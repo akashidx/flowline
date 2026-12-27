@@ -21,6 +21,9 @@ def find():
     opts=[]
     if os.environ.get('ProgramFiles'):
         opts+=sorted((Path(os.environ['ProgramFiles'])/'SketchUp').glob('SketchUp */SketchUpAPI.dll'),reverse=True)
+    if os.name=='nt':
+        from cadfinder7 import registered
+        opts.extend(registered()['sketchup'])
     return next((str(p) for p in opts if p.is_file() and p.with_name('SketchUp.exe').is_file()),None)
 
 class API:

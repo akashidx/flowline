@@ -1,0 +1,61 @@
+#dialog.fp7{width:min(1520px,97vw);height:min(1060px,96vh);padding:0;max-width:98vw;max-height:97vh;overflow:hidden;border-radius:14px;color:#16384a;font-variant-numeric:tabular-nums}
+#dialog.fp7[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#dialog.fp7::backdrop{background:#102b43a1}
+#dialog.fp7 [hidden]{display:none!important}
+.fp7>header,.fp7>footer,.fp7 .fprow,.fp7 nav,.fp7 label{display:flex;align-items:center;gap:8px}
+.fp7>header{padding:11px 17px;background:#143646;color:white}
+.fp7>header strong{font-size:16px;white-space:nowrap}
+.fp7>header>.ic{color:#70dac9;width:20px;height:20px}
+.fp7>header>span,.fp7>footer>span{flex:auto}
+.fp7>header>small{font-size:11.5px;color:#b5d1d8;margin-left:7px}
+.fp7 button{border:1px solid #d3e1e4;border-radius:7px;background:white;padding:6px 13px;color:#264a58;font-size:12.5px;font-weight:600;white-space:nowrap;min-width:30px}
+.fp7>header button{background:#224957;color:#f2f9f8;border-color:#ffffff24}
+.fp7 button:hover:not(:disabled){background:#e3f5f0;color:#00796f}
+.fp7 button.act{background:#007e76;color:white;border-color:#007e76}
+.fp7 button.act:hover:not(:disabled){background:#06675f;color:white}
+.fp7 #fp7zoom{min-width:3.8em;text-align:center}
+.fp7 .fp7body{display:grid;grid-template-columns:305px minmax(0,1fr);min-height:0}
+.fp7 #fp7controls{padding:16px 18px;overflow:auto;min-width:0;scrollbar-gutter:stable}
+.fp7 #fp7controls section+section,.fp7 #fp7rangeBox{border-top:1px solid #dfe8e9;margin-top:15px;padding-top:15px}
+.fp7 h3{font-size:14px;margin:0 0 10px;letter-spacing:.01em;font-weight:650;color:#164248}
+.fp7 label{flex:auto;justify-content:space-between;font-size:12.5px;min-width:0;color:#4b6474}
+.fp7 label span{flex:none}
+.fp7 #fp7controls label,.fp7 #fp7controls .fprow{margin:8px 0}
+.fp7 #fp7controls .fprow label{margin:0}
+.fp7 #fp7controls .fprow{gap:12px}
+.fp7 #fp7controls .fprow label{flex:1}
+.fp7 #fp7controls .fprow label:not(.fpcheck){display:grid;gap:4px;grid-template-columns:100%}
+.fp7 :is(input,select){border:1px solid #cfdee4;border-radius:6px;padding:6px 7px;min-width:0;min-height:31px;color:#183948;background:white}
+.fp7 #fp7controls input:not([type=checkbox]),.fp7 #fp7controls select{width:100%}
+.fp7 #fp7controls input[type=text]{font-size:12px}
+.fp7 #fp7controls #fp7size,.fp7 #fp7controls #fp7scale{max-width:106px}
+.fp7 #fp7controls .fprow>select{width:45%;font-size:12px}
+.fp7 input[type=checkbox]{margin:0;min-height:0;width:15px;height:15px;accent-color:#007c74;flex:none}
+.fp7 label.fpcheck{cursor:pointer;justify-content:flex-start;gap:7px}
+.fp7>header label{color:#e5f2f5;flex:none;white-space:nowrap;margin-left:8px}
+.fp7 .fp7main{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;min-width:0;background:#d9e4e5}
+.fp7 #fp7viewport{overflow:auto;overscroll-behavior:contain;padding:18px;position:relative}
+.fp7 #fp7paperView{background:white;box-shadow:0 6px 25px #1c394a29,0 1px 4px #1f3e4e12;margin:auto;transition:opacity .1s}
+.fp7 #fp7paperView>svg{display:block;width:100%;height:100%}
+.fp7 #fp7paperView:not(.guides) #fp7guides{display:none}
+.fp7 nav{padding:8px 10px;justify-content:center;background:#f4f8f8;border-top:1px solid #d5e2e4}
+.fp7 #fp7page{width:65px;text-align:right}
+.fp7 #fp7total{min-width:35px}
+.fp7>footer{padding:11px 16px;border-top:1px solid #dce6e7}
+.fp7 #fp7message{font-size:12px;color:#506e7f;overflow-wrap:anywhere}
+.fp7 #fp7message.bad{color:#a64423}
+@media(max-width:990px){.fp7 .fp7body{grid-template-columns:268px minmax(0,1fr)}.fp7>header{gap:6px}.fp7>header button{padding:6px 9px}.fp7 #fp7controls{padding:12px}.fp7 #fp7controls label{font-size:12px}}
+@media(max-width:780px){.fp7>header{flex-wrap:wrap}.fp7>header>small{display:none}.fp7 .fp7body{grid-template-columns:240px minmax(0,1fr)}}
+
+.fp7 #fp7device{flex:1 1 10em;min-width:0}
+.fp7 #fp7deviceHelp:not(:empty){display:block;color:#257269;margin:6px 1px;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.fp7 #fp7deviceHelp.bad{color:#a04626}
+
+.fp7 .fp7keepNote{padding:9px 11px;margin-bottom:14px;line-height:1.5;border-radius:7px;background:#e6f4f0;color:#22675e;font-size:12px}
+.fp7 #fp7keep{color:#056a65;background:#e8f3f1}
+.fp7 #fp7keep:hover:not(:disabled){background:#cde8e3}
+.fp7 :is(#fp7keep,#fp7ok):disabled{opacity:.55}
+.fp7>footer{flex-wrap:wrap}
+.fp7>footer #fp7message{flex:1 1 170px}
+.fp7.fp7setup>header{background:#113f41}
+@media(max-width:960px){.fp7>footer button{padding-inline:9px}.fp7>footer{gap:6px}}

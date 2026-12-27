@@ -1,8 +1,12 @@
-# Flowline 6.3 · 第三方来源与许可 / Third-party notices
+# Flowline 7.0 · 第三方来源与许可 / Third-party notices
 
 项目代码许可只适用于明确纳入的原创部分。下列组件、资料、图形及商标各有权利归属。分发时请保留随附的许可、署名、原始链接和改动说明。项目与下列机构无隶属或背书关系。
 
 The project licence applies only to the original work it expressly covers. Retain the applicable notices, credits, links and descriptions of changes when sharing third-party material. No affiliation or endorsement is implied.
+
+7.0 沿用 6.3 的基础资料与许可。功能索引和验证记录以英文 EPA SWMM 5.1.010 为对照，列出原版菜单名与操作观察以便互查。未随软件附带原版 GUI、CHM 或其安装程序。Flowline 截图和教学图纸的许可范围参见 [LICENSING.md](LICENSING.md)。
+
+The reference tables identify EPA SWMM 5.1.010 commands for comparison. The original GUI, help file and installer are not included. The 6.3 resource pack and its notices still apply.
 
 ## 模型与软件 / Model and software
 

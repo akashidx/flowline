@@ -1,0 +1,101 @@
+
+dialog.f7fig{box-sizing:border-box;padding:0;background:white;color:#193e51;border:1px solid #b7cbd4;border-radius:13px;width:min(690px,97vw);max-width:97vw;max-height:95vh;box-shadow:0 16px 60px #17354435;overflow:auto;font:14px/1.5 "Segoe UI","Microsoft YaHei UI",sans-serif}
+dialog.f7fig::backdrop{background:#17334455}
+dialog.f7fig header{padding:14px 20px;font-weight:650;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#f4f8fa}
+.f7fig nav,.f7fig footer{display:flex;flex-wrap:wrap;align-items:center;padding:10px 19px;gap:8px;background:white;color:inherit;border:0}
+.f7fig button,.f7fig input,.f7fig select,.fgprint7{height:auto;font:inherit;font-size:13px;line-height:1.4;box-sizing:border-box;padding:6px 10px;border-radius:6px;border:1px solid #c7d7df;color:#18384a;background:white}
+.f7fig button{cursor:pointer}
+.f7fig button:disabled{opacity:.42}
+.f7fig button:hover,.f7fig button[aria-pressed=true]{background:#ebf8f6;border-color:#18827b;color:#05695f}
+.f7fig button.fgok{background:#087e78;color:white}
+.f7fig main{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;max-height:55vh;overflow:auto;background:#f3f7f9;border-block:1px solid #e0eaee;padding:18px;align-content:start;min-height:224px;position:static;margin:0}
+.f7fig label{display:flex;gap:6px;align-items:center;font-size:13px;color:#2c4c5e}
+.f7fig main label:not(.fgcheck)>*{margin-left:auto;max-width:62%;min-width:74px}
+.f7fig input[type=color]{height:34px;padding:3px;cursor:pointer}
+.f7fig input[type=checkbox],.rs-key input[type=checkbox]{width:15px;height:15px;accent-color:#087e78;vertical-align:middle}
+.f7fig main p,.f7fig .fgspan{grid-column:1/-1;margin:0;color:#506a7c}
+.f7fig section{color:#9d4e29;font-size:13px;margin:6px 20px;min-height:18px}
+.f7fig footer{justify-content:flex-end;padding-top:0}
+.f7fig footer label{margin-right:auto}
+.f7fig#f7preview{width:min(1100px,97vw)}
+.fgbook{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:400px;height:min(68vh,820px)}
+.fgbook aside{display:flex;position:static;flex-direction:column;gap:8px;padding:13px;background:white;overflow:auto;margin:0;width:auto}
+.fgbook aside>*{flex-shrink:0}
+.fgbook aside label>*:not([type=checkbox]){max-width:65%;margin-left:auto}
+.fgbook aside fieldset{border:1px solid #d9e6eb;font-size:13px;border-radius:6px;min-width:0;padding:8px;margin:0}
+.fgbook aside input[type=number]{width:44%;padding:5px}
+#f7paper{display:flex;background:#deeaec;overflow:auto;padding:14px}
+#f7paper svg{margin:auto;max-height:100%;max-width:100%;width:100%;background:white;box-shadow:0 0 15px #213c511c}
+.rs-view [data-fg-legend=left],.rs-view [data-fg-legend=right]{flex-direction:row}
+.rs-view [data-fg-legend=left]>.rs-row,.rs-view [data-fg-legend=right]>.rs-row{max-width:28%;max-height:100%!important;overflow-wrap:anywhere;flex-direction:column;flex-wrap:nowrap;align-items:flex-start}
+.rs-view [data-fg-legend=right]>.rs-row,.rs-view [data-fg-legend=bottom]>.rs-row{order:2}
+.rs-view [data-fg-legend]>.rs-row .rs-key label{display:inline-flex;gap:4px;align-items:center;color:inherit;font:inherit}
+.rs-view .rs-sort7{display:flex;align-items:center;gap:4px}
+.rs-view .rs-sort7 select{flex:1;min-width:0}
+.rs-view .rs-sort7 button{padding:2px 7px}
+#flow7plots .rs-export{flex-wrap:wrap;min-width:0}
+#flow7plots .fp7small .rs-export button{padding-inline:5px}
+#flow7plots .fp7tiny .rs-export{max-width:74%!important}
+.rs-view .rs-custom7 textarea{width:100%;box-sizing:border-box;min-height:85px}
+
+#f7selectRoute{width:min(960px,97vw)}
+#f7selectRoute .fg-endpoints{display:flex;gap:12px;margin:10px 18px;align-items:center;flex-wrap:wrap}
+#f7selectRoute .fg-endpoints label{min-width:125px;flex:1;white-space:nowrap}
+#f7selectRoute .fg-endpoints select{min-width:0;flex:1}
+#f7selectRoute .fg-map:not([hidden]){height:clamp(245px,48vh,465px);margin:0 17px;background:#fbfcfd;position:relative;border:1px solid #dae5e8;border-radius:6px}
+#f7selectRoute .fg-map svg{width:100%;height:100%;touch-action:none;user-select:none;cursor:grab}
+#f7selectRoute .fg-map svg:active{cursor:grabbing}
+#f7selectRoute .fg-map .fg-pick{cursor:pointer}
+#f7selectRoute .fg-map .fg-pick:is(:focus-visible,:hover) circle:last-of-type{stroke:#ed893b;stroke-width:3px}
+#f7selectRoute .fg-map>div{display:flex;gap:4px;position:absolute;top:8px;right:8px}
+#f7selectRoute .fg-route-guide{font-size:12px;color:#566e7c;margin:7px 18px 0}
+#f7selectRoute .fg-route-list{color:#08665d;overflow-wrap:anywhere;font-size:14px;font-weight:600;margin:6px 18px 8px;max-height:63px;overflow:auto}
+#f7selectRoute [role=status]{margin-right:auto}
+.rs-view button.rs-pick-map7{color:#096f67;border-color:#94c5bd;background:#f4fcfb}
+
+#f7appearance .fgshape7{border:1px solid #bedad6;background:#e9f4f0;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:9px 14px;padding:10px 13px;border-radius:8px}
+#f7appearance .fgshape7 p{font-size:12px;line-height:1.5}
+#f7appearance .fgshape7 select{max-width:67%;min-width:0;padding-inline:5px}
+.rs-view .rs-side .fg72launch,#flow7analytics #fa7draft{width:100%;background:#ebf8f6;color:#01695e;border:1px solid #94c7be;margin:0 0 11px;font-weight:600;cursor:pointer}
+dialog.fg72{width:min(770px,96vw);max-height:94vh;padding:0;border:0;overflow:hidden}
+dialog.fg72[open]{display:flex;flex-direction:column}
+dialog.fg72 header{background:#13384b;color:white;font-size:17px;flex-shrink:0}
+dialog.fg72 .fg72lead{padding:11px 20px 0;color:#486779;font-size:13px}
+dialog.fg72 .fg72body{padding:16px 20px;min-height:60px;overflow:auto;flex:auto}
+dialog.fg72 .fg72fields{display:grid;gap:10px;min-width:0}
+dialog.fg72 .fg72row,dialog.fg72 .fg72line,dialog.fg72 .fg72columns>div>div,dialog.fg72 .fg72object,
+dialog.fg72 .fg72dates{display:flex;align-items:center;gap:8px}
+dialog.fg72 .fg72grid,dialog.fg72 .fg72pair,dialog.fg72 .fg72columns{display:grid;gap:13px 20px;grid-template-columns:repeat(2,minmax(0,1fr))}
+dialog.fg72 .fg72pair>div{padding:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;background:#f1f6f7;border-radius:8px}
+dialog.fg72 .fg72pair b,dialog.fg72 .fg72row b{color:#067068}
+dialog.fg72 label:not(.fg72tick){display:grid;gap:4px;grid-template-columns:minmax(0,1fr);min-width:0;margin:0}
+dialog.fg72 .fg72object select{flex:1}
+dialog.fg72 :is(input,select){min-width:0;max-width:100%}
+dialog.fg72 .fg72row b{margin-right:auto}
+dialog.fg72 .fg72line{padding:8px 10px;background:#f4f8fa;border-radius:8px;gap:6px}
+dialog.fg72 .fg72line>b{padding-inline:6px 10px;font-size:16px;color:#53828f}
+dialog.fg72 .fg72line>div,dialog.fg72 .fg72columns span{flex:1;min-width:0;overflow-wrap:anywhere}
+dialog.fg72 .fg72line small{display:block;color:#527182}
+dialog.fg72 .fg72dates{border-top:1px solid #deeaef;flex-wrap:wrap;background:#f3f7f8;gap:8px 12px;padding:10px 20px;align-items:end;flex-shrink:0}
+dialog.fg72 .fg72dates label:not(.fg72tick){flex:1;min-width:min(208px,100%)}
+dialog.fg72 .fg72tick{margin:0;align-self:end;min-height:33px}
+dialog.fg72 .fg72range{padding:0 20px 10px;background:#f3f7f8;font-size:12px;color:#366574;flex-shrink:0}
+dialog.fg72 .fg72range.bad,dialog.fg72 [role=alert]{color:#a74318}
+dialog.fg72 footer{padding:14px 20px;flex-shrink:0;gap:8px}
+dialog.fg72 [role=alert]{flex:1;min-width:90px;font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+dialog.fg72 .fg72columns{gap:12px}
+dialog.fg72 .fg72columns>div{display:flex;flex-direction:column;gap:6px;overflow:auto;max-height:min(26vh,245px);padding:8px;background:#f1f6f7;border-radius:7px}
+dialog.fg72 .fg72columns>div>button{text-align:left;overflow-wrap:anywhere;flex:none;white-space:normal}
+dialog.fg72 .fg72columns>div>div{gap:4px;font-size:13px;flex:none}
+dialog.fg72 .fg72columns>div>div button{padding:5px 9px}
+dialog.fg72 .fg72status{font-size:12px;color:#506f80}
+dialog#fg72item{width:min(620px,95vw)}
+#fg72item .fg72grid>label:last-child{grid-column:1/-1}
+@media(max-width:600px){
+  dialog.fg72 .fg72grid,dialog.fg72 .fg72pair,dialog.fg72 .fg72columns{grid-template-columns:minmax(0,1fr)}
+  dialog.fg72 .fg72row,dialog.fg72 .fg72line{flex-wrap:wrap}
+  dialog.fg72 .fg72line>div{min-width:135px}
+}
+.rs-view .rs-side .rs-pieset{border-left:3px solid #087e78;padding:9px;background:#f2f8f6}
+.rs-view .rs-side .rs-pieset .rs-pie-range{padding:0;margin:0;max-width:100%}
+.rs-view .rs-side .rs-pieset .rs-note{overflow-wrap:anywhere}

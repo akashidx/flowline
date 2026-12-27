@@ -23,6 +23,7 @@ window.ProjectBook=(()=>{
    const tag=v.page==='atlas'?t('分析出图','Atlas'):v.page==='compare'?t('方案对比','Compare'):t('模型与设置','Model and settings');
    return `<div class="pr-pane">
       <header><span>FLOWLINE　/　${esc(tag)}</span><small>${esc(v.saved.replace('T',' '))}</small></header>
+      ${save?'<p>'+t('工程包会包含已登记的配对观测值、命名剖面、图表设置和工程默认值。','Saved workspaces include matched observation records, named profiles, chart settings and project defaults.')+'</p>':''}
       ${names}
       <section><div><small>${t('当前模型 · ','Active model · ')}${model.zones}${t(' 个汇水区',' catchments')}</small>
          <strong>${esc(time||v.rows[0].flow)}</strong>${w.typ==='hour'&&h?t('查询时段 ','Query window ')+(h.end-h.start)+' h':t('日期为月 / 日 / 年','Dates as MM / DD / YYYY')}</div>
@@ -87,6 +88,7 @@ window.ProjectBook=(()=>{
         const vals=await api('series',{kind:'sys',id:'System',var:4}).catch(()=>[]);
         cart.index=vals.reduce((a,x,i)=>x>vals[a]?i:a,0)
      }else if(meta)cart.kind=meta.ids.node.length?'node':'link';
+     Pro7.restore(r.project7);window.Flow7Plots?.restore?.(r.analysis7);
      PlateStudio.restore(r.atlas);
      navigate(r.page==='site'||(r.page==='results'&&!runData)?'map':r.page);
      toast(t('工作区已恢复　','Workspace restored　')+v.file)
@@ -119,7 +121,7 @@ window.ProjectBook=(()=>{
    busy=true;$('#app').inert=true;
    try{
       const {external,...values}=Compare.archive();
-      const v=save?await api('projectDraft',{...values,name,text:source,job:meta?.job||null,atlas:PlateStudio.archive(),climate:Climate.archive(),page}):await api('projectOpen',{sample});
+      const v=save?await api('projectDraft',{...values,name,text:source,analysis7:window.Flow7Plots?.archive?.()||null,project7:Pro7.project(),job:meta?.job||null,atlas:PlateStudio.archive(),climate:Climate.archive(),page}):await api('projectOpen',{sample});
       if(!v)return;
       const row=await review(v,save,save&&(external||runData?.external));
       if(row===null)return;

@@ -1,0 +1,35 @@
+#f7 .p7form,#f7 .p7commands{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,222px),1fr));gap:10px 16px;margin:12px 0}
+#f7 .p7commands button{text-align:left;min-height:66px;padding:10px 15px;white-space:normal}
+#f7 .p7commands small{display:block;color:#66838e;font-size:12px;margin-top:3px}
+#f7 .p7tabs,#f7 .p7checks{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+#f7 .p7tabs .on{background:#123c4e;color:white}
+#f7 .p7group{border-bottom:1px solid #dae9ea;padding:12px 4px;color:#264a5a}
+#f7 .p7group summary{cursor:pointer;font-size:15px;font-weight:650}
+#f7 .p7form label:has(input[type=checkbox]),#f7 .p7checks label{display:flex;flex-direction:row;align-items:center;gap:9px}
+#f7 .p7form label:has(input[type=checkbox]){justify-content:space-between;background:#f4f8f9;border-radius:7px;padding:7px 12px}
+#f7 .p7form label{display:grid;gap:4px;font-size:13px;min-width:0}
+#f7 .p7form :is(input:not([type=checkbox]),select){width:100%;min-width:0}
+#f7 .p7checks label{padding:6px;background:#f1f8f8;border-radius:4px}
+#f7 .p7sticky{background:white;position:sticky;bottom:-18px;border-top:1px solid #dae9ea;padding:12px 0}
+#f7 #p7thumb{max-width:100%;max-height:46vh;border:1px solid #dae9ea}
+#f7 [hidden]{display:none!important}
+#f7 .p7warn{color:#a14021;background:#fff4e5;padding:10px}
+#status button{font:inherit;cursor:pointer;background:none;border:0;padding:1px 5px;color:inherit;border-radius:4px}
+#status button:hover{background:#9fcad14a}
+#runProgress7{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);display:grid;gap:16px;min-width:320px;padding:25px;background:#103546;color:white;z-index:300;box-shadow:0 15px 55px #05253655;border-radius:14px}
+#runProgress7.mini{left:auto;right:18px;top:auto;bottom:30px;transform:none;padding:14px;gap:6px}
+#runProgress7.mini strong{display:none}
+#runProgress7 progress{accent-color:#28d0b1;width:100%}
+#runProgress7 button{border:0;color:#123643;background:white;border-radius:7px;padding:6px 15px;margin-right:12px;cursor:pointer}
+body[data-theme7=marine] :is(#top,#f7 .f7top){background:#183f75}
+body[data-theme7=slate] :is(#top,#f7 .f7top){background:#403e55}
+body[data-theme7=contrast] :is(#top,#f7 .f7top){background:#081221}
+body[data-theme7=contrast] :is(#tools,#f7,.f7nav) button{border:1px solid #617a85}
+body[data-theme7=contrast] :focus-visible{outline:3px solid #eb8428}
+
+#status strong[role=button]{cursor:pointer}
+#status strong[role=button]:hover{text-decoration:underline}
+#status #p7zoom{color:#106752;font-variant-numeric:tabular-nums}
+#status #position{font-variant-numeric:tabular-nums}
+@media(max-width:1150px){#status{gap:10px}#status>span:first-of-type{display:none}}
+@media(max-width:1010px){#status>span:nth-of-type(3){display:none}}

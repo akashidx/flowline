@@ -128,7 +128,8 @@ class Out:
                 ids[kind] = keys
             pu = _read(f, f'{np}i')
             _guard(f.tell() == prop_at)
-            labels = _variables(flow, zip(ids.pop('poll'), pu))
+            self.pollutants=ids.pop('poll')
+            labels = _variables(flow, zip(self.pollutants, pu))
             props = {}
             for kind in _KINDS[:3]:
                 width, = _read(f, 'i')

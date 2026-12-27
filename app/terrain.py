@@ -19,6 +19,9 @@ def find_blender():
         if os.getenv(root):
             folder = Path(os.environ[root]) / 'Blender Foundation'
             options.extend(sorted(folder.glob('Blender */blender.exe'), reverse=True))
+    if os.name=='nt':
+        from cadfinder7 import registered
+        options.extend(registered()['blender'])
     if os.name != 'nt':
         options.append('/Applications/Blender.app/Contents/MacOS/Blender')
     return next((str(Path(p).resolve()) for p in options if p and Path(p).is_absolute()

@@ -201,3 +201,91 @@ footer .mono{font-size:10px}
 html:lang(zh-CN) .btn,html:lang(zh-CN) nav,html:lang(zh-CN) .mini{font-family:var(--sans);text-transform:none}
 @media(min-width:881px){html:lang(zh-CN) nav{font-size:14px}html:lang(zh-CN) .mini{font-size:14px}}
 @media(max-width:400px){html:lang(en) .mini{font-size:0;gap:0}html:lang(en) .mini svg{display:block}}
+
+/* 7.0 studio and command finder */
+.signature,.studio7,.head7,.proof7,.line7,.examples7{display:flex;align-items:center;gap:16px}
+.signature{justify-content:center;font:700 clamp(26px,2.8vw,37px)/1 Arial,var(--sans);letter-spacing:-.055em}
+.signature .mark{width:1.7em;margin:0}
+.intro7{max-width:46em;margin:20px 0 32px;text-wrap:pretty}
+.studio7{display:grid;grid-template-columns:minmax(260px,28%) minmax(0,1fr);gap:clamp(20px,3vw,42px);align-items:start}
+.controls7{display:grid;border-top:1px solid var(--line)}
+.controls7 button{display:grid;grid-template-columns:auto 1fr;gap:0 15px;text-align:left;align-items:center;padding:18px 14px;border-bottom:1px solid var(--line);line-height:1.5}
+.controls7 button:hover{color:var(--tone)}
+.controls7 button[aria-pressed=true]{background:var(--card);color:var(--tone);box-shadow:inset 3px 0 var(--tone)}
+.controls7 span:last-child{grid-column:2;color:var(--muted);font-size:14px;line-height:1.8;margin:9px 0 0;text-wrap:pretty}
+.controls7 button[aria-pressed=false] span:last-child{display:none}
+.preview7{border:1px solid var(--line);background:var(--card)}
+.preview7 .bar{padding:0 16px;border-top:none}
+.difference7,#commands7{border-spacing:0;width:100%;text-align:left;line-height:1.65;font-size:15px;table-layout:fixed;overflow-wrap:anywhere}
+.difference7 :is(td,th),#commands7 :is(td,th){padding:18px 22px;border-bottom:1px solid var(--line)}
+.difference7 thead th{border-top:1px solid var(--line)}
+.difference7 th:first-child{width:16%}
+.difference7 th:nth-child(2){width:35%}
+.difference7 tr>:nth-child(2){color:var(--muted)}
+.difference7 tr>:last-child{background:var(--card);border-left:1px solid var(--line)}
+.difference7 thead tr>:last-child{background:var(--tone);color:var(--paper);border-color:var(--tone)}
+.proof7{background:var(--soft);padding:20px 22px;gap:40px}
+.proof7 p,#index7 p{margin-top:10px;font-size:14px;line-height:1.7}
+#index7{margin-top:48px;scroll-margin-top:55px}
+.head7{justify-content:space-between;flex-wrap:wrap}
+.line7{border:1px solid var(--line);background:var(--card);padding:0 18px;margin:20px 0 10px}
+.line7 label,.examples7 button:hover,.scroll7 th.mono{color:var(--tone)}
+.line7 input{display:block;font:inherit;width:100%;flex:1;min-width:0;background:none;color:inherit;border:none;outline:0;padding:16px 0}
+.line7 input::placeholder{color:var(--muted)}
+.line7:focus-within,.scroll7:focus-visible{outline:2px solid var(--tone);outline-offset:-1px}
+.line7 output{font:600 13px var(--type)}
+.examples7{font-size:14px;flex-wrap:wrap;gap:6px 16px;margin:0 0 16px;color:var(--muted)}
+.examples7 button{padding:5px 0;text-decoration:underline;text-underline-offset:4px}
+#reset7{margin-left:auto}
+.scroll7{max-height:312px;overflow:auto;scrollbar-color:var(--muted) var(--soft);border:1px solid var(--line)}
+#commands7{font-size:14px}
+#commands7 :is(td,th){padding:12px}
+#commands7 thead th{position:sticky;top:0;background:var(--soft);z-index:1}
+#commands7 th:first-child{width:64px}
+#commands7 th:nth-child(2){width:27%}
+#commands7 th:nth-child(3){width:24%}
+#commands7 tbody tr:hover{background:var(--card)}
+#empty7{padding:0 12px 14px}
+@media(min-width:881px) and (max-width:1150px){
+  nav{gap:0;padding-left:2px;font-size:11px;letter-spacing:.045em}
+  nav a{padding-inline:7px}
+  header .brand{padding-inline:12px}
+  .actions>*{min-width:42px}
+  .actions .mini{padding-inline:13px}
+}
+@media(max-width:880px){
+  .studio7{grid-template-columns:1fr}
+  .controls7{grid-template-columns:repeat(3,minmax(0,1fr));position:relative;padding-bottom:78px}
+  .controls7 button{padding:12px 8px;font-size:14px;gap:6px;border-right:1px solid var(--line)}
+  .controls7 span:last-child{position:absolute;bottom:0;left:0;width:100%;grid-column:auto;padding:10px 0 0;min-height:78px;line-height:1.5}
+  .proof7{flex-direction:column;align-items:flex-start;gap:14px}
+  .difference7 :is(td,th){padding:14px}
+}
+@media(max-width:720px){
+  .signature{gap:10px}
+  #new h2 em,#compare h2 em{display:block}
+  .intro7{font-size:15px;margin:14px 0 22px}
+  .controls7{grid-template-columns:repeat(2,minmax(0,1fr));padding-bottom:0}
+  .controls7 span:last-child{display:none}
+  .studio7{gap:12px}
+  .description7{font-size:14px;margin:0;line-height:1.6}
+  .difference7{font-size:14px}
+  .difference7 :is(thead,tbody,tr,td,th){display:block}
+  .difference7 thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  .difference7 tbody tr th:first-child{width:100%;padding:11px 12px;background:var(--soft);font-size:16px}
+  .difference7 tbody tr td:last-child{border-left:0}
+  .difference7 td:before{display:block;content:"EPA SWMM 5.1.010";font:600 12px var(--type);margin-bottom:5px}
+  .difference7 td:last-child:before{content:"Flowline 7.0";color:var(--tone)}
+  .proof7{padding:16px 14px}
+  .line7{padding:0 10px;gap:8px;font-size:14px}
+  .line7 label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .examples7{gap:4px 10px;font-size:13px}
+  #commands7 :is(td,th){padding:9px 5px}
+  #commands7{font-size:12px}
+  #commands7 th:first-child{width:38px}
+  #commands7 th:nth-child(2){width:29%}
+  #commands7 th:nth-child(3){width:21%}
+  #commands7 th.mono{font-size:11px;letter-spacing:0}
+}
+@media(min-width:721px){.description7{display:none}}
+@media(max-width:365px){.controls7 button{font-size:13px}.controls7 button .mono{display:none}.controls7 button{grid-template-columns:1fr}}

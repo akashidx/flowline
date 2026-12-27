@@ -1,0 +1,42 @@
+#combine7{width:min(920px,96vw);max-width:96vw;max-height:94vh;padding:0;margin:auto;border:1px solid #c6d5dc;overflow:hidden;background:#fff;color:#17374a;box-shadow:0 16px 80px #0c2e454d}
+#combine7[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#combine7::backdrop{background:#0c2d4080}
+#combine7 [hidden]{display:none!important}
+#combine7 header{padding:17px 22px 12px;border-bottom:1px solid #e2ecef}
+#combine7 h2{margin:2px 0 5px;font-size:20px}
+#combine7 small{color:#097d74;font-weight:650;font-size:11px;letter-spacing:1.3px}
+#combine7 p{margin:0;line-height:1.6}
+#combine7 .c7-body{overflow:auto;padding:14px 22px;scrollbar-gutter:stable;position:relative}
+#combine7 .c7-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#combine7 section{border:1px solid #d6e4e9;border-radius:10px;background:#fbfdfe;padding:11px 14px}
+#combine7 .c7-result{background:#f0f9f6;border-color:#b8dfd6;margin-top:12px}
+#combine7 :is(.c7-line,.c7-ack,.c7-title,footer){display:flex;align-items:center;gap:9px}
+#combine7 .c7-line b{border-radius:8px;background:#deecef;color:#244965;display:grid;place-items:center;height:27px;width:27px}
+#combine7 .c7-result b{background:#087e78;color:white;font-size:16px}
+#combine7 .c7-line strong{flex:1;font-size:14px}
+#combine7 code{color:#03665e;font-size:12px}
+#combine7 button{padding:6px 11px;line-height:1.4;white-space:nowrap;border:1px solid #ccdde2;border-radius:7px;background:white;font-weight:550}
+#combine7 button:hover:not(:disabled){background:#e0f3ef;border-color:#88bfb7;color:#066b65}
+#combine7 button[data-save]{background:#087e78;color:white;border-color:#087e78}
+#combine7 button[data-save]:hover:not(:disabled){background:#055f5a;color:white}
+#combine7 button:disabled{opacity:.48;cursor:default}
+#combine7 :is(button,input,summary):focus-visible{outline:2px solid #259d94;outline-offset:2px}
+#combine7 .c7-info{color:#476478;line-height:1.62;margin-top:7px;font-size:12px;overflow-wrap:anywhere;user-select:text}
+#combine7 .c7-muted,#combine7 .c7-caption{color:#607889}
+#combine7 .c7-caption{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#combine7 .c7-file{font-size:14px;color:#16394f;font-weight:650}
+#combine7 .c7-stats{font-weight:600;color:#096d67;font-variant-numeric:tabular-nums}
+#combine7 .c7-dates{font-variant-numeric:tabular-nums}
+#combine7 .c7-overlap{color:#94511b;font-weight:600}
+#combine7 .c7-warnings:not(:empty){display:grid;gap:3px;background:#fff7e9;color:#79430f;margin-top:9px;padding:8px 11px;border-radius:6px;line-height:1.5;font-size:12px}
+#combine7 .c7-ack{margin-top:9px;cursor:pointer;line-height:1.5;font-weight:550}
+#combine7 .c7-ack input{margin:0;accent-color:#087e78;width:16px;height:16px}
+#combine7 .c7-title{margin-top:12px;font-weight:600}
+#combine7 .c7-title input{border:1px solid #cadbe1;background:white;color:#19364c;font-weight:400;padding:7px 10px;min-width:0;flex:1;border-radius:6px}
+#combine7 details{margin-top:14px}
+#combine7 summary{color:#0a716b;cursor:pointer;font-weight:550}
+#combine7 details p{margin-top:7px;font-size:12px}
+#combine7 footer{padding:12px 22px;border-top:1px solid #dce8ee}
+#combine7 [role=status]{flex:1;font-size:12px;color:#096c65;line-height:1.55;overflow-wrap:anywhere;max-height:75px;overflow:auto;user-select:text}
+#combine7 [role=status].c7-error{color:#aa3319}
+@media(max-width:680px){#combine7 .c7-pair{grid-template-columns:1fr}#combine7 .c7-body{padding:10px}#combine7 footer{padding:9px 12px}}

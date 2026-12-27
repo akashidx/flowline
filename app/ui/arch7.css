@@ -1,0 +1,56 @@
+#dialog.ar7{width:min(1050px,96vw);height:min(760px,93vh);max-width:98vw;max-height:96vh;padding:0;overflow:hidden;background:#fff;border:1px solid #cedde0;color:#183842;border-radius:13px;font-size:13px}
+#dialog.ar7[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#dialog.ar7 [hidden]{display:none!important}
+.ar7>header,.ar7>footer,.ar7pick,.ar7sort,.ar7fields{display:flex;align-items:center;gap:10px}
+.ar7>header,.ar7>footer{padding:12px 18px}
+.ar7>header{border-bottom:1px solid #dbe5e7;background:#f8fbfb}
+.ar7>footer{border-top:1px solid #dbe5e7}
+.ar7>header strong,.ar7pick strong{font-size:18px}
+.ar7>header span,.ar7 label,.ar7>footer span,.ar7sort{color:#526b72;font-size:12px}
+.ar7>header label,.ar7pick label,.ar7sort label{margin-left:auto}
+.ar7>footer span{margin-right:auto}
+.ar7>header select{width:168px}
+.ar7 :is(input,select,button){font:inherit;color:#153a40;border:1px solid #c9dbdf;border-radius:6px;background:white;padding:5px 8px;height:32px}
+.ar7 :is(select,button){cursor:pointer}
+.ar7 button{font-weight:600;white-space:nowrap}
+.ar7 button:disabled{opacity:.47;cursor:default}
+.ar7 button:not(:disabled):hover{background:#e4f6f2;color:#00726c}
+.ar7 :is(input,select,button):focus-visible{outline:2px solid #28a799;outline-offset:1px}
+.ar7layout{display:grid;min-height:0;grid-template-columns:minmax(0,1fr) clamp(320px,39%,420px)}
+.ar7layout section{display:grid;grid-template-rows:auto auto minmax(0,1fr);min-height:0;padding:15px 18px 0}
+.ar7fields{align-items:end;gap:8px}
+.ar7fields label{min-width:0;flex:1}
+.ar7fields input{width:100%;display:block;margin-top:4px}
+.ar7sort{margin:9px 0}
+.ar7sort select{height:29px}
+#ar7count{color:#007269;font-weight:650;font-size:14px}
+#ar7scroll{min-height:0;overflow:auto}
+#ar7scroll table{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;text-align:right}
+#ar7scroll th{position:sticky;top:0;background:#ecf4f4;padding:10px 8px;font-size:12px;color:#46666d;font-weight:550}
+#ar7scroll td{border-bottom:1px solid #eaf0f0;padding:3px 8px}
+#ar7scroll :is(td,th):first-child{text-align:left}
+#ar7scroll tbody tr{cursor:pointer}
+#ar7scroll tr.ar7on{background:#d9f0ea;color:#036b63;font-weight:650}
+#ar7scroll tbody tr:hover{background:#e9f7f5}
+#ar7body button{border:none;background:none;padding:0 4px;height:28px;color:#036d65}
+.ar7layout aside{background:#f7faf9;border-left:1px solid #dbe8e8;overflow:auto;padding:16px 20px}
+.ar7pick strong{font-variant-numeric:tabular-nums;color:#076c63}
+#ar7code{width:78px}
+#ar7plot svg{display:block;margin:10px auto;max-width:100%;width:350px;max-height:25vh}
+#ar7stats{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:6px;font-size:12px;color:#557179}
+#ar7stats strong{margin-top:3px;display:block;font-size:17px;color:#113e44;white-space:nowrap}
+#ar7stats small{font-weight:400;font-size:12px}
+.ar7layout aside p{font-size:12px;color:#617881;line-height:1.55}
+.ar7layout aside b{font-size:12px;font-weight:600}
+.ar7layout aside code{display:block;font:13px/1.6 Consolas,monospace;color:#426471;padding:5px 8px;margin:3px 0 9px;background:#eaf0f1;border-radius:5px;overflow-wrap:anywhere;min-height:30px}
+.ar7layout aside #ar7applyRow{color:#00655f;background:#e0f1ee}
+#ar7accept{display:flex;gap:5px;align-items:center;color:#a24820}
+#ar7confirm{width:15px;height:15px;accent-color:#a84d23}
+#ar7save{background:#04776e;color:white;border-color:#04776e;padding:5px 13px}
+#ar7message.ar7bad{color:#a24820}
+@media(max-height:700px),(max-width:980px){
+ .ar7>header,.ar7>footer,.ar7layout aside{padding:8px 13px}
+ .ar7layout section{padding:10px 12px 0}
+ #ar7plot svg{max-height:21vh}
+ .ar7layout aside p{margin:7px 0}
+}

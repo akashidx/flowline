@@ -1,0 +1,94 @@
+/* The map itself is reused. Keep the surrounding controls local to the studio. */
+#dialog.m7{--m7line:#d6e3e5;--m7ink:#183947;--m7sea:#007d74;width:min(1540px,97vw);height:min(1040px,96vh);max-width:98vw;max-height:97vh;padding:0;overflow:hidden;border-radius:13px;background:white;color:var(--m7ink)}
+#dialog.m7[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#dialog.m7 [hidden]{display:none!important}
+#dialog.m7::backdrop{background:#0b293e75}
+.m7>header,.m7>footer,.m7 .m7tools,.m7 .m7coords,.m7 .m7row,.m7 nav,.m7 summary,.m7 .m7b{display:flex;align-items:center;gap:8px}
+.m7>header{background:#123746;color:white;padding:11px 18px;gap:12px}
+.m7>header>.ic{width:22px;height:22px;color:#6ad6c3}
+.m7>header strong{font-size:16px;white-space:nowrap}
+.m7 .m7name{color:#bcd4db;border-left:1px solid #ffffff38;padding-left:14px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;min-width:0}
+.m7 nav{margin-left:auto;gap:4px}
+.m7 .m7body{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,29%,400px);min-height:0}
+.m7 .m7map{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0;min-height:0}
+.m7 #m7host{display:flex;min-height:0;position:relative;overflow:hidden}
+.m7 #stage{flex:1;min-height:0}
+.m7 #stage>.map-tools,.m7 #stage>.peek,.m7 #stage>.modeTip{display:none!important}
+.m7 #stage .mapkey{max-width:calc(100% - 76px);margin:0;overflow-wrap:anywhere}
+.m7 #stage .mapkey span{flex-wrap:wrap}
+.mapkey span.f7-ramp{display:flex;align-items:center;gap:4px;font-size:11px;flex-wrap:wrap}
+.mapkey .f7-ramp i,.mapkey[data-f7] i{width:15px;height:10px;border-radius:1px}
+.m7 #network,.m7 #network .pick{cursor:grab}
+.m7 #network:active,.m7 #network .pick:active{cursor:grabbing}
+.m7 [data-tool="move"] #network,.m7 [data-tool="move"] #network *{cursor:move}
+.m7 [data-tool="rect"] #network,.m7 [data-tool="poly"] #network,.m7 [data-tool="pin"] #network,.m7 [data-tool="rect"] #network *,.m7 [data-tool="poly"] #network *,.m7 [data-tool="pin"] #network *{cursor:crosshair!important}
+.m7 .m7tip{position:absolute;top:16px;left:50%;transform:translateX(-50%);max-width:80%;width:max-content;background:#124251;color:white;border-radius:8px;padding:7px 15px;box-shadow:var(--shadow);font-size:12px;pointer-events:none}
+.m7 .m7coords,.m7 .m7tools{justify-content:space-between;padding:9px 13px;border-bottom:1px solid var(--m7line);gap:5px}
+.m7 .m7tools{flex-wrap:wrap}
+.m7 #m7zoom{font-size:12px;color:#567482;font-weight:500;padding:0 4px}
+.m7 .m7coords{font-size:11.5px;color:#557987;min-height:36px;border-top:1px solid var(--m7line);border-bottom:none}
+.m7 #m7region{color:#176f69;font-weight:600}
+.m7 .m7spacer{flex:1}
+.m7 .m7b{padding:6px 11px;min-height:32px;justify-content:center;white-space:nowrap;line-height:1.25;border:1px solid var(--m7line);border-radius:7px;color:var(--m7ink);background:#fff;font-size:12.5px;font-weight:550;gap:5px}
+.m7 .m7b:hover:not(:disabled),.m7 .m7b.current{color:#086c65;background:#e2f3ee;border-color:#a6d9d1}
+.m7 .m7b.primary{background:var(--m7sea);border-color:var(--m7sea);color:white}
+.m7 .m7b.primary:hover:not(:disabled){color:#fff;background:#05675f}
+.m7 nav .m7b{color:#ebf7f5;background:transparent;border-color:transparent}
+.m7 nav .m7b.current{background:#dff6ef;border-color:transparent;color:#075c55}
+.m7 #m7side{min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;padding:15px 17px 24px;border-left:1px solid var(--m7line);scrollbar-gutter:stable}
+.m7 #m7side h3{font-weight:650;font-size:14px;color:#16454f;margin:18px 0 9px;border-top:1px solid #e4eeee;padding-top:13px}
+.m7 #m7side h3:first-child{margin-top:0;border:none;padding-top:0}
+.m7 .m7line{display:grid;grid-template-columns:32% minmax(0,1fr);gap:7px;align-items:center;color:#506e7a;font-size:12px;margin:7px 0}
+.m7 .m7line>span{min-width:0;overflow-wrap:anywhere}
+.m7 #m7side :is(input,select,textarea){width:100%;min-width:0;max-width:100%;border:1px solid #cddfe2;color:var(--m7ink);font:inherit;background-color:#fff;min-height:31px;padding:5px 7px;border-radius:6px}
+.m7 #m7side input:disabled{background-color:#f3f7f7;color:#91a4ad}
+.m7 #m7side textarea{font:12px/1.45 Consolas,monospace;resize:vertical}
+.m7 #m7side input[type=checkbox]{width:15px;height:15px;min-height:0;margin:0;flex:none;accent-color:var(--m7sea)}
+.m7 #m7side input[type=color]{padding:2px;cursor:pointer}
+.m7 #m7side input[type=range]{border:0;padding:0;accent-color:var(--m7sea)}
+.m7 #m7side output{min-width:34px;text-align:right}
+.m7 .m7row{margin:8px 0;justify-content:space-between}
+.m7 .m7line .m7row{margin:0}
+.m7 .m7row>select{flex:1.12}
+.m7 .m7row>input{flex:1}
+.m7 #m7side .m7row>.m7b{font-size:12px;padding:6px 9px}
+.m7 .m7checks{display:grid;grid-template-columns:1fr 1fr;gap:9px 7px;padding:5px 0}
+.m7 .m7toggle{display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer}
+.m7 #m7result{padding:8px 11px;background:#e9f5f2;color:#096b62;margin-top:12px;border-radius:8px}
+.m7 #m7result:empty,.m7 #m7rows:empty{display:none}
+.m7 #m7result .m7row{margin:0;gap:6px}
+.m7 #m7result b{margin-right:auto;line-height:1.3}
+.m7 #m7result small{display:block;margin-top:4px}
+.m7 #m7rows{overflow:auto;max-height:clamp(130px,31vh,420px);border:1px solid var(--m7line);border-radius:8px;margin-top:10px}
+.m7 #m7rows table{width:100%;font-size:12px;border-collapse:collapse;table-layout:fixed}
+.m7 #m7rows :is(td,th){padding:7px 9px;border-bottom:1px solid #e9efef;text-align:right;overflow-wrap:anywhere}
+.m7 #m7rows th{background:#f2f7f7;color:#436573;position:sticky;top:0;font-weight:600}
+.m7 #m7rows :is(td,th):first-child{text-align:left;width:35%}
+.m7 #m7rows td:nth-child(3){font-weight:600;color:#00796f}
+.m7 #m7rows button{color:#057870;font-weight:600;padding:0;max-width:100%;overflow-wrap:anywhere}
+.m7 #m7rows tr:hover{background:#f1f9f7}
+.m7 #m7side details{padding:9px 0 0;margin:3px 0}
+.m7 #m7side summary{cursor:pointer;list-style:none;font-weight:600;color:#134d57;font-size:13px;padding:4px 0}
+.m7 #m7side summary:after{margin-left:auto;content:"+";font-size:17px;line-height:1}
+.m7 #m7side details[open] summary:after{content:"−"}
+.m7 #m7side .m7fine{font-size:12px;line-height:1.6;color:#577580;margin:10px 0}
+.m7>footer{padding:11px 16px;border-top:1px solid var(--m7line)}
+.m7 #m7status{color:#4e6c78;flex:1;font-size:12px;overflow-wrap:anywhere}
+.m7 #m7status.bad{color:#ac4626;font-weight:600}
+@media(max-width:1030px){
+ .m7 .m7body{grid-template-columns:minmax(0,1fr) 326px}
+ .m7 .m7tools .m7b{padding:5px 7px}
+ .m7 .m7tools .m7b .ic{display:none}
+ .m7 .m7name,.m7 #m7zoom{display:none}
+ .m7 nav{gap:2px}
+ .m7 nav .m7b{padding:5px 7px}
+ .m7 #m7side{padding:11px}
+}
+@media(max-width:770px){
+ .m7 .m7body{grid-template-columns:minmax(0,1fr) 290px}
+ .m7>header{flex-wrap:wrap;padding:6px;gap:5px}
+ .m7 nav{flex-wrap:wrap}
+ .m7 #m7loc,.m7 #m7inspect span,.m7 .m7tools .m7spacer{display:none}
+ .m7 .m7coords{min-height:26px}
+ .m7 #m7side .m7row{flex-wrap:wrap}
+}

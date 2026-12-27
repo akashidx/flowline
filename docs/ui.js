@@ -15,7 +15,9 @@ function refresh(){
   const id=here?.id||'overview';
   $$('#nav a').forEach(a=>{const selected=a.hash==='#'+id;a.classList.toggle('current',selected);
     if(selected)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
-  $('.lang').href=(en?'index.html':'en.html')+(id==='overview'?'':'#'+id)
+  const indexRect=$('#index7').getBoundingClientRect();
+  const place=indexRect.top<152&&indexRect.bottom>145?'index7':id;
+  $('.lang').href=(en?'index.html':'en.html')+(place==='overview'?'':'#'+place)
 }
 window.addEventListener('scroll',refresh,{passive:true});refresh();
 const tabs=$$('[data-screen]'),slide=$('#slide'),screenImage=$('#screen');
@@ -85,3 +87,46 @@ $$('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
     setTimeout(()=>{s.textContent=b.dataset.label},1700)
   }catch{window.prompt(txt('复制以下内容','Copy this text'),b.dataset.copy)}
 }));
+
+const demos7=$$('[data-demo7]'), preview7=$('#demo7');
+function change7(i){
+  const b=demos7[(i+demos7.length)%demos7.length];
+  demos7.forEach(item=>item.setAttribute('aria-pressed',String(b===item)));
+  const caption=b.querySelector('strong').textContent;
+  const src='img/seven-'+b.dataset.demo7+'.png';
+  $('.description7').textContent=b.lastElementChild.textContent;
+  preview7.href=src;preview7.dataset.light=caption;
+  const picture=preview7.querySelector('img');
+  picture.src=src;picture.alt=caption;
+  $('#demoCaption').textContent='0'+(demos7.indexOf(b)+1)+' / 06　'+caption;
+}
+demos7.forEach((b,i)=>b.onclick=()=>change7(i));
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.metaKey||e.ctrlKey||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+  const zoomed=viewer.open&&selected===preview7&&!canvas.classList.contains('big');
+  if(!zoomed&&(viewer.open||!demos7.includes(e.target)))return;
+  e.preventDefault();
+  change7(demos7.indexOf($('.controls7 [aria-pressed=true]'))+(e.key==='ArrowRight'?1:-1));
+  if(zoomed)present(preview7);
+  else $('.controls7 [aria-pressed=true]').focus({preventScroll:true});
+});
+
+const lookup7=$('#lookup7');
+const norm7=s=>s.normalize('NFKC').toLowerCase().replace(/[\s._→·…/\-]+/g,'');
+const commands7=$$('#commands7 tbody tr').map(r=>[r,norm7(r.textContent+' '+r.dataset.search)]);
+function search7(){
+  const q=norm7(lookup7.value).replace(/^#/,'');
+  let count=0;
+  for (const [row,words] of commands7){
+    row.hidden=/^\d+$/.test(q)?Number(row.dataset.id)!==Number(q):!words.includes(q);
+    if(!row.hidden)count++;
+  }
+  $('#found7').textContent=count+' / '+commands7.length;
+  $('#empty7').hidden=count!==0;
+  $('.scroll7').scrollTop=0;
+}
+lookup7.addEventListener('input',search7);
+$$('[data-example], #reset7').forEach(b=>b.onclick=()=>{
+  lookup7.value=b.dataset.example||'';search7();lookup7.focus({preventScroll:true});
+});
+search7();

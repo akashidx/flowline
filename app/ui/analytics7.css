@@ -1,0 +1,120 @@
+/* Dedicated, keyboard accessible analysis dialog. Keep project styles local. */
+#flow7analytics{
+  width:min(1280px,96vw);height:min(870px,94vh);max-width:98vw;max-height:96vh;
+  display:none;padding:0;overflow:hidden;flex-direction:column;border:0;
+  border-radius:15px;color:#183a4c;background:#fff;box-shadow:0 28px 90px #0c283c42;
+  font:13px/1.48 "Segoe UI","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums
+}
+#flow7analytics[open]{display:flex}
+#flow7analytics::backdrop{background:#102b4261}
+#flow7analytics [hidden]{display:none!important}
+#flow7analytics header{display:flex;align-items:center;gap:15px;padding:15px 20px;background:#113447;color:#fff;flex-shrink:0}
+#flow7analytics header div:first-child{flex:1}
+#flow7analytics h2{color:inherit;font-size:18px;margin:0 0 2px;line-height:1.35;font-weight:620}
+#flow7analytics header span{font-size:12px;color:#b5d4da}
+#flow7analytics button{border:1px solid #d4e2e6;min-height:31px;background:#fff;color:#24485a;border-radius:7px;font-weight:550;padding:5px 11px;line-height:1.35}
+#flow7analytics button:hover:not(:disabled){color:#00675c;background:#e2f4f1;border-color:#b4dfd8}
+#flow7analytics button:focus-visible,#flow7analytics summary:focus-visible{outline:2px solid #16958d;outline-offset:1px}
+#flow7analytics button.fa7primary{color:#fff;background:#087e78;border-color:#087e78}
+#flow7analytics button.fa7primary:hover:not(:disabled){color:#fff;background:#086963;border-color:#086963}
+#flow7analytics #fa7close{color:#f0fafb;background:#24495c;border-color:#507181}
+#flow7analytics #fa7close:hover{background:#365d71}
+#flow7analytics #fa7busy{font-size:12px;color:#85deca}
+#fa7alert{background:#e7f4f1;padding:8px 18px;color:#056b58;max-height:84px;overflow:auto;overflow-wrap:anywhere}
+#fa7alert.fa7bad,#flow7analytics #fa7error{background:#fff2e7;color:#943d1e}
+#flow7analytics #fa7error:not(:empty){padding:7px 9px;margin-top:10px;border-radius:5px}
+#fa7work{display:grid;flex:1;min-height:0;grid-template-columns:255px minmax(0,1fr)}
+#flow7analytics aside{padding:16px;display:block;overflow:auto;border-right:1px solid #e0e9ea;background:#f6f9fa}
+#flow7analytics .fa7tabs{background:#e6eef0;display:flex;border-radius:8px;padding:3px;gap:2px;margin-bottom:12px}
+#flow7analytics .fa7tabs button{flex:1;background:transparent;border-color:transparent;color:#4e6b7a;white-space:nowrap;padding:5px 3px;min-height:29px}
+#flow7analytics .fa7tabs button[aria-pressed=true]{background:#fff;color:#047168;box-shadow:0 1px 4px #1b4a511a}
+#flow7analytics label{font-size:12px;color:#486678;display:block;margin:9px 0 0;font-weight:550;min-width:0}
+#flow7analytics input:not([type=checkbox]),#flow7analytics select{display:block;width:100%;min-width:0;margin-top:4px;height:33px;background:white;color:#153749;font-size:13px;font-weight:400;border:1px solid #ccdbe0;border-radius:6px;padding:4px 7px;outline-color:#0b807a}
+#flow7analytics select{overflow:hidden;text-overflow:ellipsis}
+#flow7analytics input[type=checkbox]{margin:0;accent-color:#087e78}
+#flow7analytics label.fa7check{display:flex;align-items:center;gap:8px;cursor:pointer;overflow-wrap:anywhere}
+#flow7analytics .fa7split{display:flex;gap:8px}
+#flow7analytics .fa7split label{flex:1}
+#flow7analytics hr{height:1px;border:0;background:#dfe9eb;margin:14px 0 11px}
+#flow7analytics small{display:block;color:#536e7d;margin:8px 0;font-size:12px;line-height:1.5}
+#flow7analytics details{margin:12px 0;font-size:12px;color:#47677b}
+#flow7analytics summary{cursor:pointer;font-weight:600;padding:3px 0}
+#flow7analytics aside>button{width:100%;margin-top:7px}
+#flow7analytics aside .fa7link{background:none;color:#08746c;border:none;padding:3px 0;text-align:left;min-height:25px;margin-top:5px}
+#flow7analytics aside details input[type=datetime-local]{font-size:12px;padding:3px}
+#flow7analytics main{min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden;background:white}
+#flow7analytics nav{padding:13px 19px 0;display:flex;align-items:flex-start;gap:4px;border-bottom:1px solid #dfe8eb;flex-wrap:wrap}
+#flow7analytics nav span{flex:1}
+#flow7analytics nav button[data-view]{padding:6px 9px 12px;min-height:40px;border:none;border-bottom:3px solid transparent;border-radius:4px 4px 0 0;font-weight:550;color:#4e6779;font-size:13px}
+#flow7analytics nav button[aria-pressed=true]{border-color:#087e78;background:#f0f9f7;color:#08776f}
+#flow7analytics nav button:not([data-view]){color:#087169;min-height:28px;padding:4px 8px;font-size:12px;margin:0 0 5px}
+#fa7content{overflow:auto;flex:1;min-height:0;padding:18px 22px}
+#flow7analytics .fa7heading{display:flex;align-items:center;gap:4px 18px;justify-content:space-between;flex-wrap:wrap;margin:0 0 13px}
+#flow7analytics .fa7heading strong{font-size:16px;color:#15364a;overflow-wrap:anywhere}
+#flow7analytics .fa7heading span,.fa7page span{font-size:12px;color:#567382}
+#flow7analytics .fa7cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:2px 0 9px}
+#flow7analytics .fa7cards>div{padding:8px 10px;background:#f4f8f9;min-width:0;border-radius:7px}
+#flow7analytics .fa7cards>div:first-child{background:#e3f3f0;color:#076861}
+#flow7analytics .fa7cards span{display:block;color:#526c7c;font-size:12px}
+#flow7analytics .fa7cards strong{display:block;font-size:17px;font-weight:620;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#flow7analytics .fa7metric{padding:3px 0 9px;color:#136862;font-weight:550;font-size:12px;overflow-wrap:anywhere}
+#flow7analytics .fa7note{font-size:12px;color:#506c7b;line-height:1.6;overflow-wrap:anywhere;margin:7px 0}
+#flow7analytics .fa7caution{background:#fff3e8;color:#954218;padding:6px 10px;border-radius:6px}
+#flow7analytics .fa7empty{padding:40px 8% 50px;background:#f6f9fa;border-radius:12px;text-align:center;margin-top:7%}
+#flow7analytics .fa7empty strong{font-size:17px}
+#flow7analytics .fa7empty button{margin-top:16px}
+#fa7plot{min-width:0}
+#fa7plot svg{display:block;width:100%;height:auto;cursor:crosshair;touch-action:none;user-select:none}
+#flow7analytics .fa7strip,#fa7style,#flow7analytics .fa7bins,#flow7analytics .fa7page{display:flex;align-items:center;gap:8px;font-size:12px}
+#flow7analytics .fa7strip{border-top:1px solid #e3ebec;padding:7px 0}
+#flow7analytics .fa7strip span{color:#416677;flex:1;min-width:0;overflow-wrap:anywhere}
+#flow7analytics .fa7strip button,#flow7analytics .fa7page button{min-height:26px;padding:3px 8px}
+#flow7analytics #fa7style{padding:6px 10px;background:#f6f9fa;gap:13px;flex-wrap:wrap;border-radius:7px}
+#flow7analytics #fa7style label{margin:0}
+#flow7analytics #fa7style label:first-child{flex:1;min-width:130px}
+#flow7analytics #fa7style input[type=color]{padding:3px;width:40px}
+#flow7analytics #fa7style .fa7bounds{display:flex;align-items:end;gap:8px;flex-basis:100%;flex-wrap:wrap}
+#flow7analytics #fa7style .fa7bounds label{flex:0 1 134px;min-width:74px}
+#flow7analytics .fa7bins label{display:flex;align-items:center;gap:7px;white-space:nowrap;margin:0}
+#flow7analytics #fa7bins{width:76px;height:29px;margin:0}
+#flow7analytics .fa7bins span{color:#526e7b}
+#flow7analytics .fa7page{justify-content:flex-end;margin-bottom:6px}
+#flow7analytics .fa7scroll{overflow:auto;max-height:clamp(150px,43vh,455px);border:1px solid #deeaec;border-radius:8px}
+#flow7analytics table{border-spacing:0;width:100%;font-size:12px;line-height:1.45;white-space:nowrap}
+#flow7analytics th,#flow7analytics td{padding:8px 10px;text-align:right;background:#fff;border-bottom:1px solid #e7eff1}
+#flow7analytics th{background:#edf5f6;color:#395e6b;font-weight:600;position:sticky;top:0;z-index:2}
+#flow7analytics th:first-child,#flow7analytics td:first-child{position:sticky;left:0;text-align:left;box-shadow:1px 0 #deeaec}
+#flow7analytics th:first-child{z-index:3}
+#flow7analytics tbody tr:hover td{background:#f0faf8}
+#flow7analytics td button{border:none;background:none;color:#08766b;text-decoration:underline;padding:0;min-height:20px}
+#flow7analytics .fa7modal{width:min(620px,92vw);max-height:90vh;padding:21px 24px;border:none;border-radius:13px}
+#flow7analytics .fa7modal::backdrop{background:#11334652}
+#flow7analytics .fa7modal footer{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}
+#flow7analytics .fa7modal .fa7scroll{max-height:170px}
+#flow7analytics .fa7modal h2{margin-bottom:12px}
+@media(max-width:1050px){
+  #fa7work{grid-template-columns:220px minmax(0,1fr)}
+  #flow7analytics aside{padding:12px}
+  #flow7analytics nav{padding-inline:10px;gap:2px}
+  #flow7analytics nav button[data-view]{padding-inline:6px;font-size:12px}
+  #fa7content{padding:13px 14px}
+  #flow7analytics .fa7cards{gap:5px;grid-template-columns:repeat(auto-fit,minmax(84px,1fr))}
+  #flow7analytics .fa7cards>div{padding:7px 6px}
+  #flow7analytics .fa7cards strong{font-size:15px}
+}
+@media(max-width:720px){
+  #fa7work{grid-template-columns:minmax(0,1fr);overflow:auto}
+  #flow7analytics aside{overflow:visible}
+  #flow7analytics main{overflow:visible;min-height:550px}
+  #flow7analytics nav{padding-bottom:6px}
+  #flow7analytics header{padding:10px}
+}
+
+#fa7stationEdit textarea{box-sizing:border-box;width:100%;height:min(36vh,340px);font:13px/1.6 Consolas,monospace;padding:10px;background:#f7fbfc;border:1px solid #bdd2da;border-radius:6px}
+#fa7stationEdit [data-warning]{color:#993717}
+#fa7stationEdit footer{display:flex;justify-content:flex-end;gap:8px}
+
+#fa7stage>p,#fa7stage>div{margin:14px 20px}
+#fa7stage>div{display:flex;gap:8px;flex-wrap:wrap}
+#fa7stage textarea{width:calc(100% - 40px);height:min(280px,35vh);resize:vertical;box-sizing:border-box;padding:10px;margin-inline:20px;border:1px solid #b4cfd4;border-radius:7px;font:13px/1.55 Consolas,monospace}
+#fa7stage select{max-width:230px}

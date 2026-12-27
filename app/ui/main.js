@@ -67,6 +67,8 @@ function setDirty(){
 }
 let extractedCopy=false;
 function applyData(data){
+ Pro7.reset();window.Flow7Analytics?.clearStage?.();
+ if(data.name==='blank.inp'&&!data.path&&window.Flow7)data={...data,text:Flow7.blank(data.text)};
  extractedCopy=!!data.extracted;
  file=data.path;name=data.name;source=data.text;saved=file||data.archive||!(name==='Site.inp'||data.generated)?source:'';model=Inp.parse(source);
  if(name==='blank.inp')name=tr('新建模型.inp','Untitled.inp');
@@ -107,7 +109,7 @@ async function replace(fn){
    if($('#applyProps')?.classList.contains('pending'))$('#applyProps').click();
    document.activeElement?.blur();
    $('#app').inert=true;
-   if(!await protectSwitch())return false;
+   if(!await protectSwitch()||!await Pro7.offer())return false;
    const v=await fn();if(v)applyData(v);return !!v
  }finally{switchingModel=false;$('#app').inert=inert}
 }
@@ -155,11 +157,16 @@ async function historyStep(back){
 }
 function status(){
  const opts=Object.fromEntries(model.rows('OPTIONS')),count=s=>model.rows(s).length;
- $('#status').innerHTML=`<strong>${icon(running?'loader':'circle-check')}${running?tr('计算中','Computing'):meta?tr('结果已载入','Results loaded'):runData?tr('请检查报告','Check report'):tr('就绪','Ready')}</strong><span>SWMM 5.1.010</span><span>${esc(opts.FLOW_UNITS||'CFS')} · ${esc(opts.FLOW_ROUTING||'KINWAVE')}</span><span>${tr('汇水区','Catchments')} ${count('SUBCATCHMENTS')}　${tr('节点','Nodes')} ${nodeSecs.reduce((n,s)=>n+count(s),0)}　${tr('管段','Links')} ${linkSecs.reduce((n,s)=>n+count(s),0)}</span><div class="grow"></div><span id="position"></span><span>${meta?esc(meta.n+' × '+meta.step+' s'):tr('本地计算','Local solver')}</span>`
+ $('#status').innerHTML=`<strong>${icon(running?'loader':'circle-check')}${running?tr('计算中','Computing'):meta?tr('结果已载入','Results loaded'):runData?tr('请检查报告','Check report'):tr('尚未计算','No results')}</strong><span>SWMM 5.1.010</span><span>${esc(opts.FLOW_UNITS||'CFS')} · ${esc(opts.FLOW_ROUTING||'KINWAVE')}</span><span>${tr('汇水区','Catchments')} ${count('SUBCATCHMENTS')}　${tr('节点','Nodes')} ${nodeSecs.reduce((n,s)=>n+count(s),0)}　${tr('管段','Links')} ${linkSecs.reduce((n,s)=>n+count(s),0)}</span><div class="grow"></div><span id="position"></span><span>${meta?esc(meta.n+' × '+meta.step+' s'):tr('本地计算','Local solver')}</span>`
+ Pro7.status();
+ const report=$('#status strong');report.role='button';report.tabIndex=0
+ report.title=tr('查看运行状态与保存结果','Run status and saved results')
+ report.onclick=()=>Flow7.open('status7')
+ report.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();report.click()}}
 }
 function toolbar(){
  const tabs=[['map','map',tr('管网地图','Network')],['model','table-2',tr('模型数据','Model data')],['results','chart-no-axes-combined',tr('结果分析','Results')],['site','box',tr('场地模型','3D site')],['climate','database',tr('全国数据','Site data')],['atlas','panels-top-left',tr('分析出图','Atlas')]];
- $('#top').innerHTML=`<div class="brand row">${logo}<div>Flowline<small>SWMM STUDIO</small></div></div>`+tabs.map(([v,i,t])=>btn('nav-'+v,i,t,'','navtab'+(page===v?' active':''))).join('')+'<div class="grow"></div>'+'<button id="learn65" type="button">'+FlowLearn.openBook+tr('学习中心','Learn')+'</button>'+btn('help','circle-help','',tr('使用帮助','Quick guide'))+btn('lang','languages',tr('English','简体中文'))+btn('run',running?'square':'play',running?tr('停止','Stop'):tr('运行模拟','Run model'),'Ctrl + Enter','tb'+(running?' busy':''));
+ $('#top').innerHTML=`<div class="brand row">${logo}<div>Flowline<small>STUDIO 7.0</small></div></div>`+tabs.map(([v,i,t])=>btn('nav-'+v,i,t,'','navtab'+(page===v?' active':''))).join('')+'<div class="grow"></div>'+'<button id="learn65" type="button">'+FlowLearn.openBook+tr('学习中心','Learn')+'</button>'+btn('help','circle-help','',tr('使用帮助','Quick guide'))+btn('lang','languages',tr('English','简体中文'))+btn('run',running?'square':'play',running?tr('停止','Stop'):tr('运行模拟','Run model'),'Ctrl + Enter','tb'+(running?' busy':''));
  tabs.forEach(([v])=>at('nav-'+v,()=>navigate(v)));
  const logoButton=$('#top .brand');
  logoButton.setAttribute('role','button');logoButton.tabIndex=0;
@@ -168,8 +175,9 @@ function toolbar(){
  logoButton.onclick=()=>Workbench.open();
  logoButton.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();Workbench.open()}};
  const tool=(id,ic,title,short='')=>btn(id,ic,title,title+'  '+short),sep='<div class="line"></div>';
- $('#tools').innerHTML=btn('files','menu',tr('项目','Project'))+sep+tool('open','folder-open',tr('打开','Open'),'Ctrl+O')+tool('save','save',tr('保存','Save'),'Ctrl+S')+btn('as','save-all','',tr('另存为','Save as')+'  Ctrl+Shift+S')+sep+btn('undo','undo-2','','Ctrl+Z')+btn('redo','redo-2','','Ctrl+Y')+sep+'<div class="filename" id="filename"></div><div class="grow"></div>'+tool('opts','settings-2',tr('模拟设置','Settings'))+tool('check','list-checks',tr('工程诊断','Diagnostics'))+tool('concept','leaf',tr('自动设计','Auto design'))+tool('compare','git-compare-arrows',tr('方案对比','Compare'))+sep+btn('exports','download',tr('导出','Export'));
+ $('#tools').innerHTML=btn('files','menu',tr('项目','Project'))+btn('pro7','sliders-horizontal',tr('专业','Pro'),tr('专业工作台 · F7','Professional workspace · F7'))+sep+tool('open','folder-open',tr('打开','Open'),'Ctrl+O')+tool('save','save',tr('保存','Save'),'Ctrl+S')+btn('as','save-all','',tr('另存为','Save as')+'  Ctrl+Shift+S')+sep+btn('undo','undo-2','','Ctrl+Z')+btn('redo','redo-2','','Ctrl+Y')+sep+'<div class="filename" id="filename"></div><div class="grow"></div>'+tool('opts','settings-2',tr('模拟设置','Settings'))+tool('check','list-checks',tr('工程诊断','Diagnostics'))+tool('concept','leaf',tr('自动设计','Auto design'))+tool('compare','git-compare-arrows',tr('方案对比','Compare'))+sep+btn('exports','download',tr('导出','Export'));
  at('concept',()=>AutoDesign.open());
+ at('pro7',()=>Flow7.open());Pro7.installMenu();
  at('files',e=>popup(e.currentTarget,[
  ['circle-help',tr('学习中心 · 水文与设施','Learn · Hydrology and practices'),FlowLearn.open],
  ['panels-top-left',tr('设计工作台与演示','Workspace & demo'),Workbench.open],null,
@@ -182,7 +190,7 @@ function toolbar(){
  ['file-plus-2',tr('新建模型','New project')+'    Ctrl+N',()=>example(0)],['folder-open',tr('打开 INP…','Open INP…'),openFile],['save-all',tr('另存为…','Save as…'),()=>save(true)],null,
  ['network',tr('示例 · 溪畔社区管网','Demo · Brookside'),()=>example(1)],['leaf',tr('示例 · 雨水花园','Demo · Rain gardens'),()=>example(2)],['flask-conical',tr('示例 · 水质与冲刷','Demo · Water quality'),()=>example(3)],null,
  ['file-chart-column',tr('载入已有 OUT / RPT…','Load OUT / RPT…'),readResult],['file-code',tr('编辑 INP 原文','Edit INP text'),()=>dataTab('*')],['folder',tr('示例文件夹','Examples folder'),()=>api('folder')],['box',tr('设计插件和示例','Design add-ons & samples'),()=>api('folder',{type:'blender'})],['layers',tr('示例图集','Sheet library'),()=>SheetLibrary.open()]]));
- at('save',()=>save());at('as',()=>save(true));at('open',openFile);at('undo',()=>historyStep(true));at('redo',()=>historyStep(false));at('opts',()=>dataTab('OPTIONS'));at('check',()=>navigate('audit'));at('compare',()=>navigate('compare'));at('exports',e=>exportsMenu(e.currentTarget));
+ at('save',()=>save());at('as',()=>save(true));at('open',openFile);at('undo',()=>historyStep(true));at('redo',()=>historyStep(false));at('opts',()=>window.Flow7Options?Flow7Options.open():dataTab('OPTIONS'));at('check',()=>navigate('audit'));at('compare',()=>navigate('compare'));at('exports',e=>exportsMenu(e.currentTarget));
  at('run',()=>simulate());at('lang',()=>{lang=tr('en','zh');document.documentElement.lang=lang;api('language',{lang});navigate(page)});
  at('learn65',FlowLearn.open);at('help',Workbench.open);setDirty();status()
 }
@@ -225,7 +233,7 @@ async function simulate(){
  document.activeElement?.blur();const snapshot=source;
  running=true;cart.stop();toolbar();$('#workspace').inert=true;$('#tools').inert=true;
  try{
- const r=await api('run',{text:snapshot});running=false;
+ Pro7.progress(true);const r=await api('run',{text:snapshot});running=false;
  if(r.cancelled){runData=meta=null;cart.clearResults();navigate(page);toast(tr('运行已停止','Run stopped'));return}
  runData=r;meta=r.meta;if(meta&&r.job)meta.job=r.job;cart.clearResults();
  if(!meta){navigate('results');toast(tr('无可显示的数值结果，请查看运行报告。','No numerical results. See the report.'),true);return}
@@ -235,7 +243,7 @@ async function simulate(){
  const vals=await api('series',{kind:'sys',id:'System',var:4});cart.index=vals.reduce((a,b,i)=>b>vals[a]?i:a,0)
  }else cart.kind=meta.ids.node.length?'node':'link';
  navigate(page==='results'?'results':'map');toast(tr('模拟完成 · ','Completed · ')+meta.n+tr(' 个报告时刻',' periods')+(warn?tr('。请核对报告警告及平衡误差。','. Review warnings and mass balances.'):'') ,warn)
- }catch(e){runData=meta=null;cart.clearResults();running=false;navigate(page);throw e}finally{running=false;$('#workspace').inert=false;$('#tools').inert=false;toolbar()}
+ }catch(e){runData=meta=null;cart.clearResults();running=false;navigate(page);throw e}finally{Pro7.progress(false);running=false;$('#workspace').inert=false;$('#tools').inert=false;toolbar()}
 }
 function guide(){
  const d=modal(tr('快速上手','Quick guide'),tr(
@@ -306,7 +314,8 @@ function showTaskGuide(){return api('manual',guideForTask()).catch(e=>toast(e.me
 document.addEventListener('keydown',e=>{
  if(e.key!=='F1'||e.defaultPrevented||e.isComposing)return
  // Independent lessons and detailed design dialogs own their own help.
- const top=[...document.querySelectorAll('dialog[open]')].at(-1)
+ const top=document.activeElement?.closest('dialog[open]')||[...document.querySelectorAll('dialog[open]')].at(-1)
+ if(window.HelpDesk7?.contextual(top)){e.preventDefault();e.stopImmediatePropagation();return}
  if(top?.closest('#flLearn,#peak72,#folio71,#rain72,#section70,#move67,#yard66,#intake68,.lc-detail,.rg-relief,.rg-detail'))return
  e.preventDefault();e.stopPropagation()
  if(!e.repeat)showTaskGuide()
@@ -314,6 +323,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('keydown',e=>{
  if(document.querySelector('#flLearn[open]')){if(e.key==='F1'){e.preventDefault();FlowLearn.help()}return}
  if(e.key==='F1'){e.preventDefault();api('manual',{page:$('#dialog.handoff[open]')?'site':page});return}
+ if(document.querySelector('dialog[open]'))return
  if(switchingModel||Outside.busy()||$('#dialog').open||document.querySelector('#station60[open]')||running||changingBranch||savingInp||Workbench.busy()||ProjectBook.busy())return;
  const k=e.key.toLowerCase(),typing=e.target.matches('input,textarea,[contenteditable=true]');
  if(e.ctrlKey&&e.altKey&&k==='s'){e.preventDefault();ProjectBook.save();return}
@@ -326,8 +336,8 @@ document.addEventListener('keydown',e=>{
  if(page==='map'&&k==='delete'&&!typing)cart.remove()
 });
 async function boot(){
- try{const r=await api('init');lang=r.lang;FlowLearn.load(r.tutorial);blender=r.blender;sketchup=r.sketchup;document.documentElement.lang=lang;applyData(r);if(r.startupWarning){toast(r.startupWarning,true);if(r.recovery)$('#notices').lastElementChild.id='startupRecovery'}if(r.project)ProjectBook.launch()}
+ try{const r=await api('init');lang=r.lang;await window.Flow7?.init();FlowLearn.load(r.tutorial);blender=r.blender;sketchup=r.sketchup;document.documentElement.lang=lang;applyData(r);if(r.startupWarning){toast(r.startupWarning,true);if(r.recovery)$('#notices').lastElementChild.id='startupRecovery'}if(r.project)ProjectBook.launch()}
  catch(e){$('#workspace').textContent=e.stack||String(e)}
 }
-if(window.pywebview?.api)boot();else window.addEventListener('pywebviewready',boot,{once:true})
+if(typeof window.pywebview?.api?.call==='function')boot();else window.addEventListener('pywebviewready',boot,{once:true})
 

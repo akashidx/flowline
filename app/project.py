@@ -97,7 +97,11 @@ def normalize(v):
         label=string(mapping(site)['name'],255)
         check(not re.search(r'[\\/:*?"<>|]',label))
         site=dict(name=label,scale=real(site['scale'],1e-12,1e12))
-    return dict(name=filename(v['name']),text=text,pins=pins,base=base,active=active,run=ramp,
+    def extra(k,limit):
+        x=v.get(k)
+        if x is not None:check(type(x) is dict and len(encode(x))<=limit,'附加分析数据过大或无效 / Invalid or oversized analysis data')
+        return x
+    return dict(analysis7=extra('analysis7',8*1024**2),project7=extra('project7',32768),name=filename(v['name']),text=text,pins=pins,base=base,active=active,run=ramp,
                 site=site,climate=climate(v['climate']),atlas=atlas(v['atlas']),display=display(v['display']),
                 page=one(v['page'],['map','atlas','climate','compare','model','audit','results','site']),
                 saved=string(v['saved'],40))
@@ -240,6 +244,6 @@ def dispatch(s,m,a):
         s._compareCache={};s._proof=None
         s._package=None
         return dict(model=dict(name=v['name'],path='',text=v['text'],archive=pkg['path'].name),
-                    page=v['page'],display=v['display'],atlas=v['atlas'],climate=v['climate'],
+                    page=v['page'],display=v['display'],atlas=v['atlas'],climate=v['climate'],analysis7=v.get('analysis7'),project7=v.get('project7'),
                     pins=[dict(title=p['title'],hidden=p['hidden']) for p in v['pins']])
     raise ValueError(BAD)

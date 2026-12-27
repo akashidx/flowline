@@ -22,3 +22,10 @@ verification.json
 .DS_Store
 Thumbs.db
 app/flowline.settings.json
+
+app/Classic51/
+tests7/*/
+/meta51-*/
+/check-*.png
+
+/app/Guide7.pdf

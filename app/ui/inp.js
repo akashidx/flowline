@@ -67,10 +67,11 @@ function parse(text=''){
     const parts=get(key),old=[];
     for(const b of parts)for(const line of b.body)if(line.tokens.length)old.push(line);
     const indices=new Map(old.map((line,i)=>[line,i]));
-    const ends=new Map();
+    const ends=new Map(),reserved=new Set(list.map(row=>indices.get(row[orig])).filter(i=>i!==undefined));
     if(list.length!==old.length){
       for(let i=old.length-1;i>=0;i--){
         const k=old[i].tokens.join('\0');
+        if(reserved.has(i))continue; // An inserted duplicate must not borrow the original comment.
         if(!ends.has(k))ends.set(k,[]);
         ends.get(k).push(i);
       }
@@ -131,8 +132,27 @@ function parse(text=''){
     }
     source=null;
   }
+  // Move only this object's description and inline comment across sections.
+  // Double-semicolon column headers, separators and other rows stay in place.
+  function moveRow(section,row,to,newRow){
+    const line=row?.[orig],b=get(section).find(part=>part.body.includes(line))
+    if(!b||!newRow?.length||sec(section)===sec(to))throw Error('Invalid object conversion')
+    const i=b.body.indexOf(line)
+    let k=i
+    while(k>0&&/^\s*;(?![;\-*=])/.test(b.body[k-1].s))k--
+    const comments=b.body.splice(k,i-k+1)
+    comments.pop()
+    const tail=line.s.slice(line.starts.at(-1)+line.tokens.at(-1).length)
+    source=null
+    setRows(to,[...rows(to),newRow])
+    const part=get(to).at(-1),pos=part.body.findLastIndex(x=>x.tokens.length)
+    const target=part.body[pos]
+    if(tail.trim()){target.s+=tail;Object.assign(target,scan(target.s))}
+    part.body.splice(pos,0,...comments)
+    source=null
+  }
   return {
-    rows,setRows,text:textNow,
+    rows,setRows,moveRow,text:textNow,
     sections:()=>Array.from(group.keys()),
     count:s=>get(s).reduce((n,b)=>n+b.body.reduce((m,l)=>m+(l.tokens.length?1:0),0),0),
     replace:s=>{source=String(s);eol=(source.match(/\r\n|\n|\r/)||[eol])[0];load()},
@@ -443,6 +463,7 @@ function mount(root,{model,lang='zh',section='OPTIONS',onChange=()=>{},index=-1,
  const t=x=>tr(x,lang),n=s=>name(s,lang), attr=esc;
  root.innerHTML='<div class="ie"><div class="ie-side"><div class="ie-filter">'+icon('search')+'<input type="search" placeholder="'+t('查找区段或关键字|Find a section or key')+'"></div><label class="ie-toggle"><input type="checkbox"> '+t('只看已有数据|Hide empty sections')+'</label><div class="ie-nav"></div></div><div class="ie-right"><div class="ie-top"></div><div class="ie-page"></div></div></div>';
  const el=root.querySelector('.ie'),find=s=>el.querySelector(s),many=s=>el.querySelectorAll(s);
+ window.Inp.command=command;
  const nav=find('.ie-nav'),top=find('.ie-top'),page=find('.ie-page');
  const btn=(action,label,ico='',cl='',extra='')=>'<button type="button" class="'+cl+'" data-do="'+action+'" '+extra+' title="'+attr(t(label))+'">'+(ico?icon(ico):'')+'<span>'+esc(t(label))+'</span></button>';
  let s=sec(section)||'OPTIONS', targeted=index, lastSec=s==='!'||s==='*'?'OPTIONS':s, showGrid=false,
@@ -486,6 +507,235 @@ function mount(root,{model,lang='zh',section='OPTIONS',onChange=()=>{},index=-1,
    model.setRows(s,normalized);
    announce();
  }
+ // Range actions use row IDs in the displayed order. A refreshed filter invalidates the range.
+ let showRange=null;
+ function command(action='menu'){
+   if(!el.isConnected||el.querySelector('dialog[open]'))return false;
+   if(!find('.ie-table'))goto(sectional()?s:lastSec,-1,true);
+   if(!showRange)return false;
+   return showRange(action);
+ }
+ function rangeTools(box,ids,cols,tail,colLabel,pasteCells){
+   let origin=null,corner=null,drag=null,focusLock=false;
+   const cell=(i,j)=>box.querySelector('input[data-r="'+i+'"][data-c="'+j+'"]');
+   const loc=el=>[+el.dataset.r,+el.dataset.c];
+   const inCell=x=>x.closest?.('input[data-r]');
+   const heading=find('.ie-context');
+   const actions=[
+     ['cut','剪切|Cut','Ctrl+X'],['copy','复制|Copy','Ctrl+C'],['paste','粘贴覆盖|Paste over','Ctrl+V'],
+     ['insert','插入粘贴行|Insert pasted rows',''],['insertRow','在上方插入空行|Insert blank row above',''],['remove','删除所选行|Delete selected rows',''],
+     ['shift','插入单元格 · 右移|Insert cells · shift right','']
+   ];
+   function bounds(){
+     if(!origin||!corner)return null;
+     const lo=Math.min(origin[1],corner[1]),hi=Math.max(origin[1],corner[1]);
+     const a=ids.indexOf(origin[0]),b=ids.indexOf(corner[0]);
+     if(a<0||b<0)return null;
+     const list=ids.slice(Math.min(a,b),Math.max(a,b)+1);
+     const first=list[0],label='R'+(first+1)+' C'+(lo+1)+' · '+list.length+' × '+(hi-lo+1);
+     return {lo,hi,list,first,label,multi:list.length>1||hi!==lo};
+   }
+   function mark(to,extend=false,focus=false){
+     if(!origin||!extend)origin=to;
+     corner=to;
+     const a=bounds();if(!a)return;
+     const chosen=new Set(a.list);
+     for(const x of box.querySelectorAll('input[data-r]'))x.parentElement.classList.toggle('ie-box7',chosen.has(+x.dataset.r)&&x.dataset.c>=a.lo&&x.dataset.c<=a.hi);
+     selected=to[0];
+     if(focus){
+       focusLock=true;const inp=cell(...to);inp.focus();inp.setSelectionRange(0,0);focusLock=false;
+     }
+     if(a.multi)heading.textContent=a.label;
+     else heading.textContent=(to[0]+1)+' · '+colLabel(...to)+(s==='LID_CONTROLS'&&descriptions[upper(rows[to[0]][1])]?' · '+t(descriptions[upper(rows[to[0]][1])]):'');
+   }
+   function text(a){
+     return a.list.map(i=>Array.from({length:a.hi-a.lo+1},(_,j)=>{
+       const k=a.lo+j;
+       return tail===k?rows[i].slice(k).join(' '):String(rows[i][k]??'');
+     }).join('\t')).join('\r\n');
+   }
+   function still(rev,body){
+     return el.isConnected&&box.isConnected&&box.querySelector('tbody')===body&&model.text()===rev&&rangeCurrent();
+   }
+   function clearRange(a){
+     for(const i of a.list){
+       const r=rows[i];
+       for(let j=a.lo;j<=a.hi&&j<r.length;j++)if(j===tail){r.splice(j);break}else r[j]='';
+       while(r.length&&r.at(-1)==='')r.pop();
+     }
+     persist();grid();
+   }
+   function confirmChange(a,label,desc,work){
+     const rev=model.text(),body=box.querySelector('tbody');
+     const chosen=a.list.map(i=>String(i+1)).join(', ');
+     modal(label,'<p>'+esc(a.label)+' · '+esc(n(s))+'</p><p>'+esc(t(desc))+'</p><small>'+esc(t('原行号|Source rows'))+' '+esc(chosen)+'</small><pre>'+esc(text(a))+'</pre>',
+       ()=>{if(!still(rev,body))return t('筛选或数据已变化，请取消重试。|Filter or model changed. Cancel and try again.');work()},label);
+   }
+   function clipboard(a,cut){
+     const data=text(a);
+     if(!data.trim())return tableWarning(t('选区为空。|Empty range.'),true);
+     const rev=model.text(),body=box.querySelector('tbody');
+     const finish=()=>{
+       if(!still(rev,body))return;
+       if(!cut){heading.textContent=t('已复制 |Copied ')+a.label;return}
+       confirmChange(a,'清空已复制的单元格|Clear copied cells','内容已复制。中间空格以空引号占位，整行清空会移除该记录，请核对关联对象。|Copied. Interior blanks use empty quotes. A fully cleared record is removed. Review related objects.',()=>clearRange(a));
+     };
+     const fallback=()=>{
+       if(!still(rev,body))return;
+       const dialog=modal('手动复制|Copy manually','<p>'+esc(t('剪贴板不可用。选区保持不变，请按 Ctrl+C 手动复制。|Clipboard unavailable. No cells cleared. Use Ctrl+C to copy.'))+'</p><textarea readonly>'+esc(data)+'</textarea>',()=>{},'完成|Done');
+       const target=dialog.querySelector('textarea');target.focus();target.select();
+     };
+     try{
+       if(window.pywebview?.api&&typeof api==='function'){api('pro7',{op:'copyText',value:data}).then(finish,fallback);return}
+       if(navigator.clipboard?.writeText){navigator.clipboard.writeText(data).then(finish,fallback);return}
+     }catch{}
+     let copied=false;
+     const ghost=document.createElement('textarea');ghost.value=data;ghost.className='ie-ghost7';el.append(ghost);
+     try{ghost.select();copied=document.execCommand('copy')}catch{}finally{ghost.remove()}
+     if(copied)finish();else fallback();
+   }
+   function pasteInto(a){
+     const body=box.querySelector('tbody'),rev=model.text();
+     const dialog=modal('粘贴覆盖|Paste over','<p>'+esc(n(s)+' · '+a.label)+'</p><p>'+esc(t('从选区左上角覆盖现有行，列之间用制表符。按 Ctrl+V 粘贴，追加整行请用“导入或粘贴”。|Paste with Ctrl+V from the top left, using tabs between columns. Use Import or paste to append whole rows.'))+'</p><textarea spellcheck="false"></textarea>',
+       d=>{
+         if(!still(rev,body))return t('数据已变化，请取消重试。|Data changed. Cancel and try again.');
+         const v=d.querySelector('textarea').value;
+         if(!v.trim())return t('请先粘贴内容。|Paste some values first.');
+         return pasteCells(v,a.first,a.lo,true);
+       },'覆盖|Replace');
+     dialog.querySelector('textarea').focus();
+   }
+   function apply(action,a){
+     if(!rangeCurrent())return;
+     if(action==='insertRow'){
+       query='';targeted=a?.first??rows.length;
+       rows.splice(targeted,0,[]);grid();return;
+     }
+     if(action==='insert'&&(!rows.length||a)){
+       const first=a?.first??0,lo=a?.lo??0,body=box.querySelector('tbody'),rev=model.text();
+       const d=modal('插入粘贴行|Insert pasted rows','<p>'+esc(n(s))+' · R'+(first+1)+' C'+(lo+1)+'</p><p>'+
+         esc(t('按 Ctrl+V 粘贴制表符分列的数据。每一行都会在目标行上方插入整行，从目标列填入。确认后清空筛选，原行不覆盖。|Use Ctrl+V to paste tab-separated data. Each line inserts one new row above the target, starting at the chosen column. This clears the filter and keeps existing records.'))+'</p>'+
+         (lo?'<p>'+esc(t('左侧未填的字段用空引号暂占。请立即补全，包括对象编号。|The fields on the left use temporary empty quotes. Complete them, including the ID.'))+'</p>':'')+
+         '<textarea spellcheck="false" aria-label="'+t('粘贴数据|Paste data')+'"></textarea>',dialog=>{
+          if(!still(rev,body))return t('数据已变化，请取消重试。|Data changed. Cancel and try again.');
+          const msg=pasteCells(dialog.querySelector('textarea').value,first,lo,true,false,true);
+          if(!msg)dialog._cell=find('input[data-r="'+first+'"][data-c="'+lo+'"]');
+          return msg;
+         },'插入新行|Insert new rows');
+       d.querySelector('textarea').focus();return;
+     }
+     if(!a){if(action==='paste')paste();return}
+     if(action==='cut'||action==='copy')return clipboard(a,action==='cut');
+     if(action==='paste')return pasteInto(a);
+     if(action==='remove')return confirmChange(a,'删除所选行|Delete selected rows','将移除包含选区的整条记录。其他区段的引用不变。|Entire selected records will be removed. References in other sections remain unchanged.',()=>{
+       for(const i of a.list.slice().reverse())rows.splice(i,1);
+       persist();grid();
+     });
+     if(action==='shift'){
+       const width=a.hi-a.lo+1;
+       if(tail!=null||a.list.some(i=>a.lo>=rows[i].length)){
+         tableWarning(t('此处不能右移。请在已有的独立字段前插入，或使用插入行。|Insert before existing separate fields or add a row instead.'),true);return
+       }
+       return confirmChange(a,'插入单元格|Insert cells','各行从选区左端起向右移动选区宽度，空引号暂时占位。请填写新值并核对字段位置。|Shift fields right by the selected width. Replace the temporary empty quotes and check column positions.',()=>{
+         for(const i of a.list)rows[i].splice(a.lo,0,...Array(width).fill(''));
+         persist();query='';targeted=a.first;grid();
+         const x=find('[data-r="'+a.first+'"][data-c="'+a.lo+'"]');
+         if(x){markAfterDialog(x);}
+       });
+     }
+   }
+   function markAfterDialog(x){
+     // The model is rebuilt before the confirming modal closes. Record the
+     // anchor now and ask the modal to restore actual keyboard focus.
+     const d=find('.ie-modal[open]');
+     if(d)d._cell=x;else x.focus();
+   }
+   function menu(action='menu',evt=null){
+     if(!rangeCurrent())return false;
+     if(!bounds()&&ids.length)mark([ids[0],0],false,true);
+     const a=bounds(),d=document.createElement('dialog');d.className='ie-pop7';
+     d.setAttribute('aria-label',t('表格编辑|Grid edit'));
+     d.innerHTML='<div><b>'+esc(a?a.label:t('空表|Empty table'))+'</b><button type="button" data-close aria-label="'+t('关闭|Close')+'">×</button></div>'+
+       actions.map(([key,label,hot])=>{
+         const disabled=!a&&!['paste','insertRow'].includes(key)&&!(key==='insert'&&!rows.length)||key==='shift'&&tail!=null;
+         return '<button type="button" data-command="'+key+'" '+(disabled?'disabled':'')+'><span>'+esc(t(label))+'</span><small>'+hot+'</small></button>';
+       }).join('')+'<p>'+esc(t('按住 Shift 选取矩形，或用鼠标从一格拖至另一格。|Shift-select a rectangle or drag across cells.'))+'</p>';
+     const anchor=a?cell(a.first,a.lo):box;
+     const pos=anchor.getBoundingClientRect();
+     el.append(d);d.showModal();
+     d.style.left=Math.max(6,Math.min(evt?.clientX||pos.left,window.innerWidth-d.offsetWidth-8))+'px';
+     d.style.top=Math.max(6,Math.min(evt?.clientY||pos.bottom,window.innerHeight-d.offsetHeight-8))+'px';
+     const available=Array.from(d.querySelectorAll('[data-command]:enabled'));
+     (available.find(x=>x.dataset.command===action)||available[0])?.focus();
+     const close=()=>{d.close();d.remove()};
+     d.oncancel=e=>{e.preventDefault();close()};
+     d.onclick=e=>{
+       const b=e.target.closest('button');if(!b&&e.target!==d)return;
+       close();if(b?.dataset.command)apply(b.dataset.command,a);
+     };
+     d.onkeydown=e=>{
+       if(!['ArrowUp','ArrowDown'].includes(e.key))return;
+       e.preventDefault();available[(available.indexOf(document.activeElement)+(e.key==='ArrowUp'?-1:1)+available.length)%available.length]?.focus();
+     };
+     return true;
+   }
+   showRange=menu;
+   box.querySelector('table').addEventListener('focusin',e=>{const x=inCell(e.target);if(!x||focusLock)return;
+     const a=bounds();if(a?.multi&&a.list.includes(+x.dataset.r)&&+x.dataset.c>=a.lo&&+x.dataset.c<=a.hi)return;
+     mark(loc(x))
+   });
+   box.onpointerdown=e=>{
+     const x=inCell(e.target);if(!x||e.button!==0)return;
+     if(e.shiftKey){e.preventDefault();mark(loc(x),true,true)}
+     else mark(loc(x));
+     drag={id:e.pointerId,to:x}
+   };
+   box.onpointerover=e=>{
+     const x=inCell(e.target);
+     if(!drag||e.pointerId!==drag.id||!(e.buttons&1)||!x||x===drag.to)return;
+     drag.to=x;mark(loc(x),true,true);
+   };
+   box.onpointerup=box.onpointercancel=()=>{drag=null};
+   box.querySelector('table').onclick=e=>{
+     const h=e.target.closest('th');
+     if(!h||h.classList.contains('ie-actions')||!ids.length)return;
+     const tr=h.closest('tr'),i=tr.querySelector('[data-r]'),c=h.cellIndex-1;
+     origin=i?[+i.dataset.r,0]:[ids[0],Math.max(c,0)];
+     mark(i?[+i.dataset.r,cols-1]:[ids.at(-1),c<0?cols-1:c],true,true);
+   };
+   box.oncontextmenu=e=>{
+     const x=inCell(e.target);
+     if(!x||e.shiftKey)return;
+     e.preventDefault();const a=bounds(),[i,j]=loc(x);
+     if(!a||!a.list.includes(i)||j<a.lo||j>a.hi)mark([i,j],false,true);
+     menu('menu',e)
+   };
+   box.oncopy=box.oncut=e=>{
+     const x=inCell(e.target),a=bounds();
+     if(!x||!a||!e.clipboardData||!a.multi&&x.selectionStart!==x.selectionEnd)return;
+     e.preventDefault();if(!rangeCurrent())return;
+     const data=text(a);if(!data.trim())return;
+     e.clipboardData.setData('text/plain',data);
+     if(e.type==='cut')confirmChange(a,'清空已复制的单元格|Clear copied cells','请先核对剪贴板。清空整行会移除该记录。|Check your clipboard first. Clearing a whole record removes it.',()=>clearRange(a));
+   };
+   return {
+    select(e){const x=inCell(e.target);if(x&&bounds()?.multi)mark(loc(x))},
+    paste(e){const a=bounds();if(!a?.multi)return false;
+      e.preventDefault();if(rangeCurrent())pasteCells(e.clipboardData.getData('text/plain'),a.first,a.lo,false);return true},
+    key(e){
+      if(e.isComposing)return false;
+      if(e.key==='ContextMenu'||e.shiftKey&&e.key==='F10'){e.preventDefault();menu();return true}
+      const a=bounds();
+      if(e.key==='Escape'&&a){mark(loc(e.target));return true}
+      const step={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
+      if(!step||!e.shiftKey||e.ctrlKey||e.altKey)return false;
+      e.preventDefault();
+      const [i,j]=corner||loc(e.target),z=ids.indexOf(i);
+      mark([ids[Math.max(0,Math.min(ids.length-1,z+step[0]))],Math.max(0,Math.min(cols-1,j+step[1]))],true,true);
+      return true;
+    }
+   };
+ }
  function header(){
    const toggle=formable()?btn('toggle',showGrid?'表单|Form':'表格|Table',showGrid?'tune':'table'):'';
    top.innerHTML='<div><strong>'+esc(title())+'</strong>'+keyLabel()+'</div><div>'+toggle+(sectional()?'':btn('back','返回数据|Back to data','left'))+(s==='*'?'':btn('raw','INP 原文|INP source','code'))+(s==='!'?'':btn('check','检查模型|Check model','check'))+'</div>';
@@ -496,6 +746,7 @@ function mount(root,{model,lang='zh',section='OPTIONS',onChange=()=>{},index=-1,
    onSection(s);render();
  }
  function render(){
+   showRange=null;
    header();navItems();
    const active=find('.ie-active');
    if(active&&(active.offsetTop<nav.scrollTop||active.offsetTop+active.offsetHeight>nav.scrollTop+nav.clientHeight))active.scrollIntoView({block:'nearest'});
@@ -601,7 +852,7 @@ function mount(root,{model,lang='zh',section='OPTIONS',onChange=()=>{},index=-1,
    const isLid=s==='LID_CONTROLS';
    const summary=help[s]?t(help[s]):s==='INFILTRATION'?t('当前入渗方法|Current method')+' · '+(option(model,'INFILTRATION')||'HORTON'):t('单击单元格直接编辑。跨列粘贴可用制表符分隔，行末可添加字段。|Click a cell to edit. Paste tab-separated cells or add extra columns as needed.');
    page.innerHTML='<div class="ie-help">'+esc(summary)+'</div><div class="ie-bar"><div class="ie-filter">'+icon('search')+'<input class="ie-query" type="search" value="'+attr(query)+'" placeholder="'+t('筛选当前数据|Filter records')+'"></div><span class="ie-flex"></span>'+
-    (isLid?btn('templates','设施模板|LID templates','tune'):'')+
+    (window.Flow7&&Flow7.linked(s)!=='data:'+s?btn('form7','图形编辑|Form','tune'):'')+(isLid?btn('templates','设施模板|LID templates','tune'):'')+
     (rows.length?btn('bulk','批量修改|Batch edit','tune'):'')+btn('paste',api?'导入或粘贴|Import or paste':'批量粘贴|Paste rows','upload')+btn('add','新增行|Add row','plus','ie-primary')+'</div>'+
     (isSeries()&&rows.length?'<div class="ie-preview"><div class="ie-series"></div><div class="ie-chart"></div></div>':'')+
     '<div class="ie-table"></div><div class="ie-foot"></div>';
@@ -681,7 +932,8 @@ function mount(root,{model,lang='zh',section='OPTIONS',onChange=()=>{},index=-1,
    }).join('');
    box.innerHTML='<table><thead><tr><th>#</th>'+heads+'<th class="ie-actions">'+(tail==null?btn('column','增加字段|Extra field','plus','ie-small'):'')+'</th></tr></thead><tbody>'+body+'</tbody></table>'+lists+
     (body?'':'<div class="ie-empty">'+(q?t('未找到符合条件的数据|No matching records'):t('暂无数据，点击“新增行”或批量粘贴。|This section is empty. Add a row or paste records.'))+'</div>');
-   foot.innerHTML='<small>'+visible.length+' '+t('条记录|rows')+'</small><div class="ie-context"></div><span class="ie-flex"></span>'+(api&&visible.length?btn('csv','导出 CSV|Export CSV','download'):'')+btn('previous','上一页|Previous page','left','ie-small',pageN===0?'disabled':'')+'<small>'+(pageN+1)+' / '+total+'</small>'+btn('next','下一页|Next page','right','ie-small',pageN+1>=total?'disabled':'');
+   foot.innerHTML='<small>'+visible.length+' '+t('条记录|rows')+'</small><div class="ie-context"></div>'+btn('selection','选区|Selection','table')+'<span class="ie-flex"></span>'+(api&&visible.length?btn('csv','导出 CSV|Export CSV','download'):'')+btn('previous','上一页|Previous page','left','ie-small',pageN===0?'disabled':'')+'<small>'+(pageN+1)+' / '+total+'</small>'+btn('next','下一页|Next page','right','ie-small',pageN+1>=total?'disabled':'');
+   const tools=rangeTools(box,ids,cols,tail,colLabel,pasteCells);
    box.querySelector('table').addEventListener('focusin',e=>{
      if(!e.target.hasAttribute('data-r'))return;
      const i=+e.target.dataset.r,j=+e.target.dataset.c;selected=i;
@@ -690,6 +942,7 @@ function mount(root,{model,lang='zh',section='OPTIONS',onChange=()=>{},index=-1,
    box.oninput=e=>{
      find('[data-paste-error]')?.remove();
      const input=e.target;if(!input.hasAttribute('data-r'))return;
+     tools.select(e);
      const i=+input.dataset.r,j=+input.dataset.c,v=input.value.trim(),r=rows[i];
      while(r.length<j)r.push('');
      if(tail===j)r.splice(j,Infinity,...scan(v).tokens);
@@ -706,58 +959,88 @@ function mount(root,{model,lang='zh',section='OPTIONS',onChange=()=>{},index=-1,
    };
    box.onpaste=e=>{
      if(!e.target.hasAttribute('data-r')||!e.clipboardData)return;
+     if(tools.paste(e))return;
      // Ignore one spreadsheet record terminator, never trailing tabs. A plain
      // single value still uses the native input selection and undo behaviour.
      const text=e.clipboardData.getData('text/plain').replace(/\r\n?/g,'\n').replace(/\n$/,'');
      if(!/[\n\t]/.test(text))return;
      e.preventDefault();
      if(!rangeCurrent())return;
-     const i=+e.target.dataset.r,j=+e.target.dataset.c,first=visible.indexOf(i);
+     pasteCells(text,+e.target.dataset.r,+e.target.dataset.c,false,true);
+   };
+   function pasteCells(raw,i,j,inDialog,trimmed=false,inserting=false){
+     const text=trimmed?raw:raw.replace(/\r\n?/g,'\n').replace(/\n$/,'');
+     const first=visible.indexOf(i);
      const lines=text.split('\n'),changes=[];
      const stop=why=>{
+       if(inDialog)return why;
        const hint=find('.ie-help'),msg=document.createElement('span');
        hint.querySelector('[data-paste-error]')?.remove();
        msg.className='ie-error';msg.dataset.pasteError='';msg.setAttribute('role','alert');
        msg.textContent=t('未粘贴。|Nothing pasted. ')+why+'　';
        hint.prepend(msg);hint.scrollTop=0;
      };
-     const hasDelimiter=token=>{
+     const hasDelimiter=(token,delimiter=',')=>{
        let quoted=false;
        for(const ch of token){
          if(ch==='"')quoted=!quoted;
-         if(ch===','&&!quoted)return true;
+         if(ch===delimiter&&!quoted)return true;
        }
        return false;
      };
      // Validate the entire block before writing, even across filtered pages.
-     if(first<0||lines.length>visible.length-first)return stop(
+     if(inserting&&lines.length>10000)return stop(t('一次最多插入 10000 行。|Insert up to 10,000 rows at a time.'));
+     if(!inserting&&(first<0||lines.length>visible.length-first))return stop(
        t('粘贴行数超过筛选后剩余的记录。请缩小范围，完整新记录请用导入窗口追加。|Too many rows for the remaining filtered records. Copy fewer rows or append complete records in the import dialog.'));
      for(const line of lines){
+       if(inserting&&(/[\x00-\x08\x0b-\x1f]/.test(line)||hasDelimiter(line,';')))return stop(
+         t('请先去掉注释和控制字符。|Remove comments and control characters first.'));
        const tabbed=line.includes('\t');
-       const cells=tabbed?line.split('\t').map(v=>{
+       const cells=tabbed?line.split('\t').map((v,c)=>{
+         if(tail===j+c)return v.trim();
          v=v.trim();return /\s/.test(v)&&!v.startsWith('"')?'"'+v+'"':v;
        }):scan(line).tokens;
        if(!cells.length||cells.some(v=>!v||/^"\s*"$/.test(v)))return stop(
          t('选区含空单元格。请补齐数据，或分块粘贴后逐格清空。|The block contains empty cells. Fill them, or paste smaller blocks and clear cells individually.'));
-       if(!tabbed&&cells.some(hasDelimiter))return stop(
+       if(!tabbed&&cells.some(value=>hasDelimiter(value)))return stop(
          t('请用制表符分列。CSV 文件可在导入窗口追加。|Separate columns with tabs. Append CSV files in the import dialog.'));
-       if((j===0&&cells[0].startsWith('['))||cells.some(v=>(v.match(/"/g)||[]).length%2||scan(v).tokens[0]!==v))return stop(
+       if((j===0&&cells[0].startsWith('['))||cells.some((v,c)=>(v.match(/"/g)||[]).length%2||(tail===j+c?scan(v).tokens.join(' ')!==v:scan(v).tokens[0]!==v)))return stop(
          t('请只粘贴数据，检查区段名、引号和分号。|Paste data only. Check for section headers, unmatched quotes or comment delimiters.'));
        if(j+cells.length>cols&&(tail==null||tabbed))return stop(
          t('数据超出表格列数。请核对起始列和数据宽度。|The data extends past the last column. Check the starting column and block width.'));
+       if(inserting&&changes.length&&cells.length!==changes[0].length&&tail==null)return stop(
+         t('请粘贴等列数的矩形数据。|Paste a rectangular block.'));
        changes.push(cells);
+     }
+     if(inserting){
+       // Bind rows edited in this grid to their latest line objects before
+       // inserting duplicates, so the existing inline comments stay in place.
+       const saved=model.rows(s);
+       let offset=0;
+       for(let k=0;k<rows.length;k++)if(rows[k].some(v=>String(v??'').trim())){
+         if(!saved[offset])return stop(t('行数有变，请重开此表。|Row count changed. Reopen the table.'));
+         rows[k]=saved[offset++];
+       }
+       const added=changes.map(cells=>{
+         const rest=tail!=null&&j+cells.length===tail+1;
+         return Array(j).fill('""').concat(rest?cells.slice(0,-1).concat(scan(cells.at(-1)).tokens):cells);
+       });
+       rows.splice(i,0,...added);query='';targeted=i;persist();grid();
+       if(j)tableWarning(t('请补全新行左侧的空引号字段。|Complete the empty quoted fields on the left of the new rows.'));
+       return;
      }
      changes.forEach((cells,offset)=>{
        const r=rows[visible[first+offset]];
        while(r.length<j)r.push('');
        // Compact fields (e.g. a title) represent the entire remainder of a row.
        const rest=tail!=null&&j+cells.length>tail;
-       r.splice(j,rest?r.length-j:cells.length,...cells);
+       r.splice(j,rest?r.length-j:cells.length,...(rest&&j+cells.length===tail+1?cells.slice(0,-1).concat(scan(cells.at(-1)).tokens):cells));
      });
      persist();targeted=i;grid();
    };
    box.onkeydown=e=>{
      if(!e.target.hasAttribute('data-r'))return;
+     if(tools.key(e))return;
      const i=+e.target.dataset.r,j=+e.target.dataset.c;
      if(e.key==='Enter'&&!e.ctrlKey&&!e.isComposing){
        const next=ids[ids.indexOf(i)+(e.shiftKey?-1:1)];e.preventDefault();
@@ -779,7 +1062,7 @@ function mount(root,{model,lang='zh',section='OPTIONS',onChange=()=>{},index=-1,
    el.append(d);
    const close=()=>{d.close();d.remove()};
    d.querySelector('[data-do=cancel]').onclick=close;
-   d.querySelector('[data-do=apply]').onclick=()=>{const msg=save(d);if(!msg)close();else d.querySelector('.ie-error').textContent=msg};
+   d.querySelector('[data-do=apply]').onclick=()=>{const msg=save(d);if(!msg){close();d._cell?.focus()}else d.querySelector('.ie-error').textContent=msg};
    d.oncancel=()=>d.remove();d.showModal();return d;
  }
  function csv(){
@@ -864,7 +1147,9 @@ function mount(root,{model,lang='zh',section='OPTIONS',onChange=()=>{},index=-1,
    if(d==='check')goto('!');
    if(d==='back')goto(lastSec);
    if(d==='toggle')goto(s,-1,!showGrid);
+   if(d==='form7')Flow7.go(Flow7.linked(s));
    if(d==='paste')paste();
+   if(d==='selection')command();
    if((d==='csv'||d==='bulk')&&!rangeCurrent())return;
    if(d==='csv')csv();
    if(d==='bulk'&&visible.length)bulk();
@@ -885,8 +1170,150 @@ function mount(root,{model,lang='zh',section='OPTIONS',onChange=()=>{},index=-1,
  find('.ie-filter input').oninput=navItems;
  find('.ie-toggle input').onchange=e=>{hideBlank=e.target.checked;navItems()};
  render();
- return {get section(){return s},goto};
+ return {get section(){return s},goto,command};
 }
-window.Inp={parse,name,fields,check,mount,sections:catalogs.slice(),options:opts};
+// Smaller point tables use the same six commands while changes stay in their parent draft.
+// These tables have fixed columns, so Insert shifts the selected columns DOWN.
+function pointGrid(body,{get,put,loc,lang='zh',max=10000,warn,fixed=false}){
+ const t=x=>tr(x,lang),inputs=Array.from(body.querySelectorAll('input'));
+ if(!inputs.length)return;
+ const start=loc(inputs[0])[0],last=loc(inputs.at(-1))[0],width=loc(inputs.at(-1))[1]+1,first=inputs[0];
+ const blank=()=>Array(width).fill(''),data=()=>{const a=get();return a.length?a.map(r=>r.slice()):[blank()]};
+ let a=null,b=null,drag=false,locked=false;
+ const range=()=>({lo:Math.min(a[1],b[1]),hi:Math.max(a[1],b[1]),i:Math.min(a[0],b[0]),j:Math.max(a[0],b[0])});
+ const area=()=>!!(a&&(a[0]!==b[0]||a[1]!==b[1]));
+ function mark(x,extend=false,focus=false){
+  if(!a||!extend)a=x;b=x;
+  const {i,j,lo,hi}=range();
+  for(const el of inputs){
+   const [r,c]=loc(el);el.parentElement.classList.toggle('ie-point7',r>=i&&r<=j&&c>=lo&&c<=hi);
+  }
+  if(focus){locked=true;const el=inputs[(x[0]-start)*width+x[1]];el?.focus();el?.setSelectionRange(0,0);locked=false}
+ }
+ function change(cmd,source=''){
+  if(!first.isConnected)return;
+  const {i,j,lo,hi}=range(),n=j-i+1,list=data();
+  if(fixed&&['row','delete','insert','shift'].includes(cmd))return;
+  if(cmd==='delete')list.splice(i,n);
+  if(cmd==='row')list.splice(i,0,blank());
+  if(cmd==='shift'){
+   if(list.length+n>max)return warn(t('插入后会超出点数上限。|Too many rows after insertion.'));
+   const end=list.length;
+   for(let k=0;k<n;k++)list.push(blank());
+   for(let k=end-1;k>=i;k--)for(let c=lo;c<=hi;c++)list[k+n][c]=list[k][c];
+  }
+  if(cmd==='cut'||cmd==='shift')for(let k=i;k<=j;k++)for(let c=lo;c<=hi;c++)list[k][c]='';
+  if(cmd==='paste'||cmd==='insert'){
+    const rows=source.replace(/\r\n?/g,'\n').replace(/\n$/,'').split('\n').map(v=>v.split('\t').map(x=>x.trim()));
+    if(!source.trim()||rows.some(v=>v.length+lo>width||v.length!==rows[0].length)||rows.length+i>max||fixed&&rows.length+i>list.length)
+     return warn(t('请用制表符粘贴等列数的数据，勿超出点表。|Paste a rectangular, tab-delimited block within the point table.'));
+    if(cmd==='insert'){
+     if(rows.length+list.length>max)return warn(t('插入后会超出点数上限。|Too many rows after insertion.'));
+     if(rows.some(v=>!v.some(Boolean)))return warn(t('请去掉空行。|Remove empty lines.'));
+     list.splice(i,0,...rows.map(()=>blank()));
+    }
+    for(const [offset,v] of rows.entries()){
+     if(!list[i+offset])list[i+offset]=blank();
+     list[i+offset].splice(lo,v.length,...v);
+    }
+  }
+  if(list.length>max)return warn(t('超过最大点数。|Point limit exceeded.'));
+  if(!list.length)list.push(blank());
+  put(list,Math.min(i,list.length-1))
+ }
+ function values(){
+   const {lo,hi,i,j}=range();return data().slice(i,j+1).map(v=>v.slice(lo,hi+1).join('\t')).join('\r\n');
+ }
+ function menu(evt){
+   const {i,j,lo,hi}=range(),node=document.createElement('dialog');
+   node.className='ie-point-menu7';node.setAttribute('aria-label',t('点表编辑|Point table editing'));
+   const items=[['cut','剪切|Cut'],['copy','复制|Copy'],['paste','粘贴|Paste'],['insert','插入粘贴行|Insert pasted rows'],['row','插入空行|Insert blank row'],['delete','删除行|Delete rows'],['shift','插入单元格 · 下移|Insert cells · shift down']];
+   if(fixed)items.length=3;
+   node.innerHTML='<strong>R'+(i+1)+' C'+(lo+1)+' · '+(j-i+1)+' × '+(hi-lo+1)+'</strong>'+items.map(([k,name])=>'<button type="button" data-ptdo="'+k+'">'+t(name)+'</button>').join('')+
+    '<textarea hidden aria-label="'+t('粘贴数据|Paste data')+'"></textarea><button type="button" data-ptdo="apply" hidden>'+t('粘贴到草稿|Paste into draft')+'</button><button type="button" data-ptdo="cancel">'+t('取消|Cancel')+'</button>';
+   document.body.append(node);node.showModal();
+   const pos=inputs[(i-start)*width+lo].getBoundingClientRect();
+   node.style.left=Math.max(5,Math.min(evt.clientX||pos.left,window.innerWidth-node.offsetWidth-8))+'px';
+   node.style.top=Math.max(5,Math.min(evt.clientY||pos.bottom,window.innerHeight-node.offsetHeight-8))+'px';
+   // Closing a modal can restore focus to an unrelated cell before change().
+   // Keep the coordinates displayed in the menu until the edit is processed.
+   const close=()=>{
+     locked=true;
+     try{node.close();node.remove();inputs[(j-start)*width+hi]?.focus({preventScroll:true})}
+     finally{locked=false}
+   };
+   node.oncancel=e=>{e.preventDefault();close()};
+   node.onclick=async e=>{
+    const cmd=e.target.closest('button')?.dataset.ptdo,txt=node.querySelector('textarea');
+    if(!cmd&&e.target!==node)return;
+    if(cmd==='paste'||cmd==='insert'){
+     for(const b of node.querySelectorAll('[data-ptdo]'))b.hidden=!['apply','cancel'].includes(b.dataset.ptdo);
+     txt.dataset.mode=cmd;txt._revision=JSON.stringify(get());
+     if(cmd==='insert'){
+       node.querySelector('strong').textContent='R'+(i+1)+' C'+(lo+1)+' · '+t('上方按粘贴行数插入，未填列留空。|Insert rows above. Other columns stay blank.');
+       node.querySelector('[data-ptdo=apply]').textContent=t('插入新行|Insert new rows');
+     }
+     txt.hidden=false;txt.focus();return
+    }
+    if(['cut','copy'].includes(cmd)){
+     const data=values(),rev=JSON.stringify(get()),bounds=JSON.stringify(range());
+     if(!data.trim()){close();return}
+     try{if(window.pywebview?.api&&typeof api==='function')await api('pro7',{op:'copyText',value:data});else await navigator.clipboard.writeText(data)}
+     catch{
+      for(const b of node.querySelectorAll('[data-ptdo]'))b.hidden=b.dataset.ptdo!=='cancel';
+      txt.value=data;txt.readOnly=true;txt.hidden=false;txt.focus();txt.select();
+      node.querySelector('strong').textContent=t('按 Ctrl+C 复制。未清空。|Use Ctrl+C. Cells unchanged.');return
+     }
+     if(!first.isConnected||!node.isConnected||JSON.stringify(get())!==rev||JSON.stringify(range())!==bounds)return
+    }
+    close();
+    if(cmd==='apply'){
+      if(!first.isConnected||txt._revision!==JSON.stringify(get()))return warn(t('点表已变化，请重新选择。|The point table changed. Select again.'));
+      change(txt.dataset.mode,txt.value);
+    }
+    if(['cut','shift','row','delete'].includes(cmd))change(cmd);
+   };
+ }
+ const isInput=e=>e.target instanceof HTMLInputElement;
+ body.onpointerdown=e=>{if(!isInput(e)||e.button!==0)return;drag=true;if(e.shiftKey)e.preventDefault();mark(loc(e.target),e.shiftKey,e.shiftKey)};
+ body.onpointerover=e=>{if(!drag||!isInput(e)||!(e.buttons&1))return;mark(loc(e.target),true,true)};
+ body.onpointerup=body.onpointercancel=()=>{drag=false};
+ body.oncontextmenu=e=>{
+   if(!isInput(e)||e.shiftKey)return;
+   e.preventDefault();const x=loc(e.target),r=a?range():null;
+   if(!r||x[0]<r.i||x[0]>r.j||x[1]<r.lo||x[1]>r.hi)mark(x);
+   menu(e)
+ };
+ body.oncut=body.oncopy=e=>{
+    if(!isInput(e)||!area()||!e.clipboardData)return;
+    e.preventDefault();e.clipboardData.setData('text/plain',values());
+    if(e.type==='cut')change('cut');
+ };
+ body.onpaste=e=>{
+   if(!isInput(e)||!e.clipboardData)return;
+   const str=e.clipboardData.getData('text/plain');
+   if(!area()&&!/[\r\n\t]/.test(str))return;
+   if(!area())mark(loc(e.target));
+   e.preventDefault();change('paste',str);
+ };
+ // The transect editor retains the tbody between redraws. Replace prior
+ // listeners on this element and keep the editor's existing handlers intact.
+ body._gridAbort?.abort();
+ const ctl=body._gridAbort=new AbortController();
+ body.addEventListener('focusin',e=>{
+   if(locked||!isInput(e))return;
+   const x=loc(e.target),r=area()&&range();
+   if(!r||x[0]<r.i||x[0]>r.j||x[1]<r.lo||x[1]>r.hi)mark(x);
+ },{signal:ctl.signal});
+ body.addEventListener('keydown',e=>{
+  if(!isInput(e)||e.isComposing)return;
+  if(e.key==='ContextMenu'||e.shiftKey&&e.key==='F10'){e.preventDefault();if(!area())mark(loc(e.target));menu(e);return}
+  const v={ArrowDown:[1,0],ArrowUp:[-1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
+  if(!v||!e.shiftKey||e.ctrlKey||e.altKey)return;
+  const x=loc(e.target);if(!a)mark(x);
+  e.preventDefault();e.stopImmediatePropagation();mark([Math.max(start,Math.min(last,x[0]+v[0])),Math.max(0,Math.min(width-1,x[1]+v[1]))],true,true);
+ },{capture:true,signal:ctl.signal});
+}
+window.Inp={parse,name,fields,check,mount,pointGrid,command:()=>false,sections:catalogs.slice(),options:opts};
 })();
 

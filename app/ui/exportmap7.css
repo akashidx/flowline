@@ -1,0 +1,52 @@
+#dialog.ex7{width:min(1140px,96vw);height:min(822px,94vh);max-width:98vw;max-height:97vh;overflow:hidden;padding:0;border:0;border-radius:14px;background:white;color:#17384b;font-size:13px;font-variant-numeric:tabular-nums}
+#dialog.ex7[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#dialog.ex7::backdrop{background:#102b43a1}
+#dialog.ex7 [hidden]{display:none!important}
+.ex7 header,.ex7 footer,.ex7 .ex7row,.ex7 .ex7title,.ex7 label{display:flex;align-items:center;gap:8px}
+.ex7 header{background:#153c4c;color:white;padding:11px 19px}
+.ex7 header .ic{color:#78d9c5;width:20px;height:20px}
+.ex7 header strong{font-size:17px;white-space:nowrap}
+.ex7 header span{flex:1;opacity:.78;font-size:12px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;margin-left:6px}
+.ex7 button,.ex7 select{padding:6px 12px;min-width:0;white-space:nowrap;background:white;color:#1c4253;border:1px solid #cddcdf;border-radius:7px;font:inherit;font-weight:600;cursor:pointer}
+.ex7 header button{background:#ffffff12;color:white;border-color:#ffffff36;font-size:19px;padding:0 9px;height:30px}
+.ex7 button:not(:disabled):hover{background:#e8f7f1;color:#126e66}
+.ex7 input[type=checkbox]{width:15px;height:15px;accent-color:#087e78;margin:0;cursor:pointer}
+.ex7 button:disabled,.ex7 select:disabled{opacity:.5;cursor:default}
+.ex7body{display:grid;grid-template-columns:clamp(290px,31%,345px) minmax(0,1fr);min-height:0}
+.ex7 aside{padding:16px 18px;overflow:auto}
+.ex7 h3,.ex7 legend{margin:0 0 9px;font-size:13px;font-weight:650;padding:0}
+.ex7types{display:flex;border-radius:8px;background:#eff4f5;padding:3px;gap:1px}
+.ex7types button{padding:7px 1px;flex:1;font-size:12.5px;border:0;background:transparent;color:#52707b}
+.ex7types button[aria-pressed=true]{color:#08776d;box-shadow:0 1px 4px #12354530;background:white}
+.ex7text{margin:14px 0 18px}
+.ex7text strong{color:#08796d}
+.ex7text p,.ex7 #ex7note,.ex7caption p{margin:5px 0;color:#52707d;font-size:12.5px;line-height:1.55;white-space:normal}
+.ex7 fieldset{min-width:0;margin:0;padding:0;border:0}
+.ex7layers{border:1px solid #dfebed;border-radius:8px}
+.ex7layers label{min-height:33px;padding:0 11px;cursor:pointer}
+.ex7layers label+label{border-top:1px solid #e9eff0}
+.ex7layers i{width:8px;height:8px;background:var(--ink);display:inline-block;border-radius:2px}
+.ex7layers small{margin-left:auto;color:#506973;font-size:12px}
+.ex7 .ex7ids{margin:12px 0 12px}
+.ex7 .ex7row{margin:9px 0}
+.ex7 .ex7row select{flex:1;margin-left:auto;max-width:68%;padding:6px;font-weight:500}
+.ex7preview{display:flex;flex-direction:column;gap:12px;min-width:0;padding:17px 20px 14px;background:#eef4f5;border-left:1px solid #dfebed;overflow:auto}
+.ex7title b{font-size:14px}
+.ex7title span{margin-left:auto;font-size:13px;color:#53727d}
+.ex7canvas{flex:1;min-height:120px;position:relative;background:white;display:grid;place-items:center;border:1px solid #d5e4e7;border-radius:6px;overflow:hidden}
+.ex7canvas img{display:block;position:absolute;width:100%;height:100%;object-fit:contain;inset:0}
+.ex7canvas p{color:#536c78;margin:16px;overflow-wrap:anywhere;text-align:center;line-height:1.65}
+.ex7caption{overflow-wrap:anywhere}
+#ex7bounds{font-size:13px;color:#234959;white-space:pre-wrap}
+#ex7warn{white-space:normal;line-height:1.55;overflow-wrap:anywhere;color:#7c4317;background:#fff4df;padding:8px 12px;border-radius:6px;border:1px solid #e5cca6;font-size:12.5px}
+#ex7ack{font-weight:600;color:#9d4c0f}
+.ex7 footer{border-top:1px solid #dae6ea;padding:11px 18px}
+#ex7save{background:#087e78;color:white;border-color:#087e78;padding:7px 20px}
+#ex7save:not(:disabled):hover{background:#066f68}
+#ex7status{flex:1;min-width:0;overflow-wrap:anywhere;color:#47707a;line-height:1.4}
+#ex7status.bad{color:#ab3a20}
+@media(max-height:730px){.ex7 aside{padding:10px 15px}.ex7text{margin:8px 0 10px}.ex7layers label{min-height:27px}.ex7 .ex7ids{margin:8px 0}.ex7 .ex7row{margin:6px 0}.ex7 h3,.ex7 legend{margin-bottom:5px}}
+@media(max-width:740px){.ex7body{grid-template-columns:46% minmax(0,1fr)}.ex7 .ex7row select{max-width:72%;font-size:12px}.ex7 aside,.ex7preview{padding:9px}.ex7types button{font-size:11px}.ex7 footer{padding:8px}}
+
+#dialog.ex7 .ex7profile{font-weight:600;color:#155d58;background:#eef8f5;border-radius:6px;margin-top:10px;padding:7px 9px;cursor:pointer}
+#dialog.ex7 .ex7profile:has(input:checked){background:#dcf3ec}

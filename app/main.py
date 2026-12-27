@@ -11,7 +11,7 @@ EXAMPLES=HOME/'examples'
 if not EXAMPLES.is_dir(): EXAMPLES=BASE/'examples'
 UI=BASE/'ui'
 ENGINE=BASE/'engine'/'swmm5.exe'
-TITLE='Flowline  •  SWMM Studio'
+TITLE='Flowline 7.0  •  SWMM Studio'
 HASH='217e16a3f8aab809ed188a7fe9e65361d3277540c5496fdaf1ce6caa36790530'
 def readtext(p):
     buf=Path(p).read_bytes()
@@ -21,6 +21,31 @@ def readtext(p):
 def html():
     s=(UI/'index.html').read_text('utf8')
     return re.sub(r'<!--file:([\w.-]+)-->',lambda m: (UI/m[1]).read_text('utf8'),s)
+def desktop_document(markup):
+    # NavigateToString has a hard limit. Keep the contents in memory, never serve
+    # local files or open a port. Decompress only our own bundled entry point.
+    import gzip
+    blob=base64.b64encode(gzip.compress(markup.encode('utf8'),compresslevel=5,mtime=0)).decode('ascii')
+    head=markup.split('</head>')[0].split('<style>')[0]
+    return head+"""</head><body><p id="load">Flowline 7.0　·　正在打开工程界面…</p>
+<script>
+(async()=>{
+  try{
+    const bytes=Uint8Array.from(atob('"""+blob+"""'), c=>c.charCodeAt(0));
+    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const text=await new Response(stream).text();
+    if(typeof window.pywebview?.api?.call!=='function')await new Promise(done=>window.addEventListener('pywebviewready',done,{once:true}));
+    const doc=new DOMParser().parseFromString(text,'text/html');
+    for(const css of doc.querySelectorAll('style'))document.head.append(document.importNode(css,true));
+    const scripts=Array.from(doc.body.querySelectorAll('script'));
+    scripts.forEach(n=>n.remove());
+    document.body.replaceChildren(...Array.from(doc.body.childNodes,n=>document.importNode(n,true)));
+    for(const src of scripts){
+      const js=document.createElement('script');js.textContent=src.textContent;document.body.append(js);
+    }
+  }catch(error){(document.getElementById('load')||document.body).textContent='请更新 WebView2 / Update WebView2 · '+error.message}
+})();
+</script></body></html>"""
 def txt(s):
     return s.replace('\r\n','\n').replace('\r','\n').replace('\n','\r\n')
 def atomic(path,data):
@@ -70,9 +95,9 @@ class Studio:
         self._out=None;self._proc=None;self._dirty=False;self._lang='zh'
         self._lock=threading.Lock();self._results={};self._cancel=False
         self._proof=None
-        self._pref=HOME/'flowline.settings.json'
+        self._pref=(Path.cwd() if '--smoke-test' in sys.argv else HOME)/'flowline.settings.json'
         if getattr(sys,'frozen',False) and '--smoke-test' not in sys.argv and os.getenv('LOCALAPPDATA'):
-            self._pref=Path(os.environ['LOCALAPPDATA'])/'Flowline'/'Settings'/'preferences.json'
+            self._pref=Path(os.environ['LOCALAPPDATA'])/'Flowline-7.0'/'Settings'/'preferences.json'
         # The English setup can start the first session in English. Never
         # replace existing preferences, including those from another version.
         if getattr(sys,'frozen',False) and sys.argv[1:]==['--welcome-en'] and os.getenv('LOCALAPPDATA'):
@@ -81,6 +106,17 @@ class Studio:
                 with self._pref.open('x',encoding='utf8') as stream:stream.write('{"lang":"en"}')
             except FileExistsError:pass
             except OSError:self._lang='en'
+        self._recent7=[]
+        try:
+            values=json.loads(self._pref.with_name('flowline7-ui.json').read_text('utf8'))
+            self._display7=values if isinstance(values,dict) else {}
+        except (OSError,ValueError):self._display7={}
+        self._display7=getattr(self,'_display7',{})
+        if self._display7.get('remember') is True:
+            try:
+                paths=json.loads(self._pref.with_name('recent7.json').read_text('utf8'))
+                if isinstance(paths,list):self._recent7=[x for x in paths if isinstance(x,str) and Path(x).is_absolute() and Path(x).suffix.lower()=='.inp'][:10]
+            except (OSError,ValueError):pass
         self._selected={}
         self._course_ids={'rain','terrain','runoff','measures','network','flood','observed','choice','evidence'}
         self._course_done=set()
@@ -117,10 +153,21 @@ class Studio:
             if name and p.suffix.lower()!='.'+ext:
                 raise ValueError('请保留扩展名 / Keep the file extension: .'+ext)
             return p
+    def _remember7(self,path):
+        item=str(path)
+        self._recent7=([item]+[v for v in self._recent7 if v.casefold()!=item.casefold()])[:10]
+        if self._display7.get('remember') is True:
+            try:
+                self._pref.parent.mkdir(parents=True,exist_ok=True)
+                atomic(self._pref.with_name('recent7.json'),json.dumps(self._recent7).encode())
+            except OSError:pass
     def _open(self,path,demo=False):
         contents,enc=readtext(path)
         if not re.search(r'(?im)^\s*\[\w+\]',contents):
             raise ValueError('未找到 INP 区段 / No INP sections found')
+        if not demo:
+            import pro7
+            pro7.backup(self,path)
         self._enc=enc;self._model=None if demo else path
         return dict(name=path.name,path='' if demo else str(path),text=contents.replace('\r\n','\n'),lang=self._lang,blender=self._blender,sketchup=self._skp,tutorial=sorted(self._course_done))
     def _run(self,source,portable=False):
@@ -136,7 +183,8 @@ class Studio:
             self._proc=subprocess.Popen([str(ENGINE),'model.inp','model.rpt','model.out'],cwd=wd,
                 stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,creationflags=flags)
             if self._cancel:self._proc.terminate()
-            console=self._proc.communicate()[0].decode('utf8','replace')
+            import pro7
+            console=pro7.collect(self,source)
             rpt=wd/'model.rpt'
             report=readtext(rpt)[0] if rpt.is_file() else console
             if self._cancel: return dict(cancelled=True)
@@ -158,6 +206,71 @@ class Studio:
         finally:
             self._proc=None;self._lock.release()
     def _call(self,m,a):
+        if m=='editor7':
+            import editor7
+            return editor7.dispatch(self,a)
+        if m=='mapio7':
+            import map_io7
+            return map_io7.dispatch(self,a)
+        if m=='pro7':
+            import pro7
+            return pro7.dispatch(self,a,atomic)
+        if m=='print7':
+            import print7
+            return print7.dispatch(self,a)
+        if m=='pickInterface7':
+            path=self._ask('dat txt csv hsf hot rif int ifc out bin *','SWMM')
+            if path:
+                if not path.is_file():raise ValueError('文件不存在 / File not found')
+                return str(path.resolve())
+            return None
+        if m=='exportmap7':
+            import exportmap7
+            return exportmap7.dispatch(self,a)
+        if m=='pickHot7':
+            p=self._ask('hsf hot dat','SWMM')
+            if not p:return
+            with p.open('rb') as stream:
+                if stream.read(12)!=b'SWMM5-HOTSTA':raise ValueError('热启动文件格式不符 / Invalid SWMM hot start')
+            return str(p)
+        if m=='close7':
+            self._exit7=True
+            threading.Timer(0.25,self._window.destroy).start()
+            return True
+        if m=='listRecent7':return self._recent7
+        if m=='recent7':
+            path=Path(a['path'])
+            if not path.is_file() or path.suffix.lower()!='.inp' or str(path) not in getattr(self,'_recent7',[]):raise ValueError('请选择曾经打开的 INP / Select a recent INP')
+            data=self._open(path)
+            self._remember7(path)
+            return data
+        if m=='prefs7':
+            return getattr(self,'_display7',{})
+        if m=='changePrefs7':
+            v=a['values']
+            if set(v)-{'proConfig','dense','showObjects','showStandard','showMap','showLegend','units','routing','infil','step','labels','height','width','from','decimals','speed','remember','linkoffsets','gid','nid','cid','sid','roughness','imperv','depth'} or len(json.dumps(v))>49152:raise ValueError('Invalid settings')
+            if not all(type(x) in [str,bool,float,int] for x in v.values()):raise ValueError('Invalid setting type')
+            self._display7=v
+            path=self._pref.with_name('flowline7-ui.json');path.parent.mkdir(exist_ok=True,parents=True)
+            atomic(path,json.dumps(v).encode('utf8'))
+            atomic(path.with_name('recent7.json'),json.dumps(self._recent7 if v.get('remember') is True else []).encode('utf8'))
+            return True
+        if m=='guide7':
+            guide=HOME/'Guide7.pdf'
+            if not guide.is_file():raise ValueError('请参阅随包的 Guide7.pdf / See Guide7.pdf in the desktop bundle')
+            os.startfile(guide)
+            return True
+        if m=='external7':
+            from external7 import Registry
+            if not hasattr(self,'_tools7'):self._tools7=Registry(self,HOME,EXAMPLES,atomic)
+            return self._tools7.call(a)
+        if m=='bridge7':
+            import bridge7
+            if not hasattr(self,'_bridge7'):self._bridge7=bridge7.Bridge(self,HOME,EXAMPLES)
+            return self._bridge7.call(a,ENGINE,HASH,prepare)
+        if m=='combine7':
+            import combine7
+            return combine7.dispatch(self,a)
         if m=='folioExample':
             paper=UI/('folio_en.svg' if a.get('english')is True else 'folio_zh.svg')
             return 'data:image/svg+xml;base64,'+base64.b64encode(paper.read_bytes()).decode('ascii')
@@ -478,7 +591,11 @@ class Studio:
             return self._open(EXAMPLES/(['blank','Brookside','RainGarden','WaterQuality'][int(a['index'])]+'.inp'),True)
         if m=='open':
             p=self._ask('inp')
-            return self._open(p) if p else None
+            if p:
+                data=self._open(p)
+                self._remember7(p)
+                return data
+            return None
         if m=='detachDraft':
             self._model=None;self._enc='utf8'
             return True
@@ -501,10 +618,12 @@ class Studio:
             if p and 'target' in a and a['target']!=str(p):p=None
             if not p:p=self._ask('inp','SWMM',Path(a['name']).stem+'.inp')
             if p:
-                try:data=txt(a['text']).encode(self._enc)
+                import pro7
+                text=pro7.delimit(self,a['text'])
+                try:data=txt(text).encode(self._enc)
                 except UnicodeEncodeError:
-                    data=txt(a['text']).encode('utf8');self._enc='utf8'
-                atomic(p,data);self._model=p
+                    data=txt(text).encode('utf8');self._enc='utf8'
+                atomic(p,data);self._model=p;self._remember7(p)
                 return dict(name=p.name,path=str(p))
         if m=='run':return self._run(a['text'])
         if m=='stop':
@@ -529,7 +648,7 @@ class Studio:
             return obs_export.dispatch(self,m,a,UI)
         if m=='readObserved':
             from read_observed import read_observed
-            p=self._ask('csv txt tsv','Data')
+            p=self._ask('csv txt tsv dat','Data')
             return read_observed(p) if p else None
         if m=='readCSV':
             p=self._ask('csv txt','Data')
@@ -580,10 +699,10 @@ class Studio:
                 if source.resolve()!=target.resolve():shutil.copyfile(source,target)
                 return str(target)
         if m=='background':
-            p=self._ask('png jpg jpeg bmp','Image')
+            p=self._ask('png jpg jpeg bmp wmf emf','Image')
             if p:
-                if p.stat().st_size>32*1024**2:raise ValueError('图片超过 32 MB / Image exceeds 32 MB')
-                return 'data:image/'+p.suffix[1:].lower()+';base64,'+base64.b64encode(p.read_bytes()).decode('ascii')
+                import map_io7
+                return map_io7.selected_image(p)['src']
         if m=='blender':
             p=self._ask('exe','Blender')
             if p and p.name.lower()=='blender.exe' and p.is_file():
@@ -672,7 +791,7 @@ class Studio:
                 self._model=None;self._enc='utf8'
             return dict(name='Site.inp',path='',text=data)
         if m=='folder':
-            p=HOME/({'blender':'blender','classic':'Classic'}.get(a.get('type'),'examples'))
+            p=HOME/({'blender':'blender'}.get(a.get('type'),'examples'))
             os.startfile(str(p));return True
         return None
     def call(self,method,args):
@@ -694,8 +813,16 @@ class Studio:
         active=getattr(self,'_concept',None)
         station=getattr(self,'_station',None)
         focus=getattr(self,'_focus_job',None)
+        from_menu=getattr(self,'_exit7',False)
+        self._exit7=False
         if self._dirty or self._proc or self._printing or (active and active.lock.locked()) or ((station or focus) and self._lock.locked()):
             if not self._window.create_confirmation_dialog('Flowline','仍有未保存的修改或正在运行的计算。退出？' if self._lang=='zh' else 'There are unsaved changes or a simulation in progress. Exit?'):return False
+        if not from_menu and self._results.get('out'):
+            try:
+                if self._window.evaluate_js("!!window.Pro7?.wantsSave()"):
+                    self._window.evaluate_js("setTimeout(()=>Pro7.offer().then(ok=>ok&&api('close7')).catch(e=>toast(e.message,true)),50);true")
+                    return False
+            except Exception:pass
         if active:active.cancel()
         if station:station.stop.set()
         if focus:focus.stop.set()
@@ -716,7 +843,7 @@ if __name__=='__main__':
         sys.exit(skp.worker(sys.argv[2:]))
     app=Studio()
     test='--smoke-test' in sys.argv
-    try:markup=html()
+    try:markup=desktop_document(html())
     except (OSError,UnicodeError):
         if test or os.name!='nt' or not getattr(sys,'frozen',False):raise
         import ctypes
@@ -725,7 +852,7 @@ if __name__=='__main__':
             'Some interface files are missing or unreadable. Extract the full portable package or reinstall.',
             'Flowline',0x10)
         raise SystemExit(1)
-    window=webview.create_window(TITLE,html=markup,js_api=app,width=1370,height=860,min_size=(1000,640),hidden=test,maximized=not test,
+    window=webview.create_window(TITLE,html=markup,js_api=app,width=1016 if test and '--compact7' in sys.argv else 1370,height=685 if test and '--compact7' in sys.argv else 860,min_size=(1000,640),hidden=test,maximized=not test,
                                  background_color='#f4f7f8',text_select=True,zoomable=False)
     app._window=window
     # The hidden verifier never opens a user's work. Its undo test intentionally
@@ -743,6 +870,16 @@ if __name__=='__main__':
                 if app._out and window.evaluate_js('!!document.querySelector("#timeSlider")'):break
             result.append(window.evaluate_js("document.body.innerText.slice(-500)"))
             result.append(app._out.meta['n'] if app._out else None)
+            if '--parity7' in sys.argv:
+                import parity7
+                parity7.verify(window,app,HOME,EXAMPLES)
+            if '--verify7' in sys.argv:
+                import verify7
+                verify7.check(window,app,HOME)
+            if '--routes7' in sys.argv:
+                import route7
+                route7.verify(window,app)
+                route7.extra(window,app,HOME,EXAMPLES)
             if '--verify-phases' in sys.argv:
                 import verify_phase
                 verify_phase.check(window,app,HOME)

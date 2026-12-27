@@ -1,0 +1,81 @@
+#tools #pro7{background:#e2f5f1;color:#07635d;border:1px solid #bce2da;font-weight:650}
+#tools #pro7:hover{background:#cbede5}
+body.f7-dense #tools .tb{padding-inline:5px;gap:4px}
+body.f7-dense #tools .tb:not(#pro7,#files) span,body:not(.f7-showMap) .zoompad,body:not(.f7-showObjects) .map-tools,body:not(.f7-showLegend) .mapkey,body:not(.f7-showStandard) #tools :is(#open,#save,#as,#undo,#redo){display:none!important}
+#f7{margin:auto;padding:0;background:#fff;color:#173744;border:1px solid #cedcd9;border-radius:15px;width:min(1140px,96vw);height:min(800px,94vh);max-width:96vw;max-height:94vh;box-shadow:0 16px 64px #122c4250;overflow:hidden;font:14px/1.55 'Segoe UI','Microsoft YaHei UI',sans-serif}
+#f7[open]{display:grid;grid-template-rows:60px minmax(0,1fr) auto}
+#f7::backdrop{background:#0b273f63}
+#f7 *{box-sizing:border-box}
+#f7 .f7top,#f7 .f7bottom,#f7 .f7row,#f7 .f7item{display:flex;align-items:center;gap:12px}
+#f7 .f7top{padding:0 20px;background:#113446;color:white}
+#f7 .f7mark{display:flex}
+#f7 .f7mark svg{width:32px;height:32px}
+#f7 .f7top strong{font-size:17px}
+#f7 .f7top span{color:#74e7cf;font:650 11px/1.2 'Segoe UI';letter-spacing:1.1px}
+#f7 .f7top small{max-width:35%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;color:#daebe8;font-size:13px}
+#f7 .f7bottom{border-top:1px solid #dde6e6;padding:9px 20px;min-height:51px;background:#f8fbfb}
+#f7 .f7msg{flex:1;color:#26756c;font-size:13px;overflow:auto;max-height:64px;overflow-wrap:anywhere}
+#f7 .f7msg.problem{color:#ac4222}
+#f7 .f7main{display:grid;grid-template-columns:192px minmax(0,1fr);min-height:0}
+#f7 .f7nav,#f7 .f7pane{overflow:auto;scrollbar-width:thin}
+#f7 .f7nav{padding:12px;background:#f2f7f7;border-right:1px solid #dbe7e7}
+#f7 button{cursor:pointer;font:inherit;transition:background-color .13s;border-radius:7px}
+#f7 .op{background:white;color:#163d4a;border:1px solid #cfdedc;min-height:34px;padding:6px 13px;font-weight:550;line-height:1.35}
+#f7 .f7top .op{background:#224859;border-color:#55757c;color:white}
+#f7 .op:hover,#f7 .f7tile:hover,#f7 .f7nav .op:hover{background:#e9f7f4;border-color:#78c7b7;color:#086456}
+#f7 .f7nav .op{display:block;width:100%;text-align:left;margin:2px 0;background:none;border-color:transparent;font-weight:500}
+#f7 .f7nav .op:nth-child(5),#f7 .f7nav .op:nth-child(7),#f7 .f7nav .op:nth-child(11){margin-top:11px}
+#f7 .f7nav .on,#f7 .op.mini{background:#d6f0eb;color:#075c54;font-weight:650}
+#f7 .op.go{background:#0d756a;color:white;border-color:#09675e}
+#f7 .op.go:hover{background:#09544c}
+#f7 button:disabled{opacity:.5;cursor:default}
+#f7 .f7pane{padding:22px 28px 26px}
+#f7 h2{font-size:23px;margin:0 0 12px;line-height:1.25}
+#f7 .hint,#f7 .f7card p,#f7 small{color:#546c76;font-size:13px;line-height:1.6}
+#f7 .hint{margin:0 0 16px;background:transparent;padding:0}
+#f7 .f7grid,#f7 .f7cols,#f7 .f7stats{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0 18px}
+#f7 .f7tile{display:flex;flex-direction:column;border:1px solid #d8e4e4;background:white;padding:14px 15px;gap:4px;text-align:left;min-width:0;align-items:flex-start;color:#173744}
+#f7 .f7tile b{font-size:15px}
+#f7 .f7tile svg{color:#0c8778;width:23px;height:23px;margin-bottom:4px}
+#f7 .f7tile small{font-size:12px}
+#f7 .f7row{flex-wrap:wrap;margin:10px 0;gap:8px}
+#f7 input:not([type=checkbox]),#f7 select,#f7 textarea{border:1px solid #bfced0;border-radius:6px;background:white;color:#153944;font:inherit;min-height:35px;max-width:100%;min-width:0;padding:6px 9px}
+#f7 :focus-visible{outline:2px solid #10ab9b;outline-offset:1px}
+#f7 label{display:flex;flex-direction:column;gap:6px;color:#526f77;font-size:13px}
+#f7 label:has(input[type=checkbox]){align-items:center;flex-direction:row;justify-content:space-between;border-bottom:1px solid #e1ebea;padding:8px}
+#f7 input[type=checkbox]{width:17px;height:17px;accent-color:#0b7b70}
+#f7 .f7cols .op{text-align:left;overflow-wrap:anywhere}
+#f7 .f7stats div,#f7 .f7card{border-radius:9px;border:1px solid #d7e5e5;padding:14px 18px;margin-bottom:12px}
+#f7 .f7stats div{background:#f1f7f7;margin:0}
+#f7 .f7stats strong{display:block;font-size:20px;overflow-wrap:anywhere}
+#f7search{flex:1}
+#f7 .f7item{justify-content:space-between;border-bottom:1px solid #e3eaea;padding:8px}
+#f7 .f7item small{display:block}
+#f7 .f7item.f7group{background:#eef5f5}
+#f7 .f7item .op{min-width:95px}
+#f7 .f7long,#f7 .f7path,#f7 .f7delta,#f7 pre{overflow-wrap:anywhere;white-space:pre-wrap;user-select:text}
+#f7 .f7raw,#f7 pre{width:100%;overflow:auto;max-height:30vh;padding:10px;background:#edf6f5;font:13px/1.5 Consolas,monospace}
+#f7 .f7split{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
+#f7 #f7points{overflow:auto;max-height:45vh}
+#f7 #f7points input{width:27%}
+#f7 #f7points b{width:32px;text-align:center}
+#f7 #f7line,#f7 .f7overview{border:1px solid #d3e5e4;background:#f3f8f7;width:100%;max-height:57vh;border-radius:8px}
+#f7 .f7overview{cursor:crosshair}
+@media(max-height:770px),(max-width:1090px){#f7 .f7tile{padding:9px 12px;gap:2px}#f7 .f7pane{padding:14px 18px}#f7 .f7tile svg{width:19px;height:19px}#f7 .f7main{grid-template-columns:167px minmax(0,1fr)}#f7 .f7nav{padding:7px}#f7 .f7nav .op{min-height:31px;padding-block:4px}#f7 .f7grid{gap:8px}#f7 .f7tile small{font-size:12px}}
+
+#f7 .f7item .f7limit{color:#995420;font-size:12px;margin-top:3px}
+#f7 .f7nav .op{min-height:29px;font-size:13px;margin:1px 0;padding:5px 11px}
+#f7 .f7nav .op:is(:nth-child(5),:nth-child(7),:nth-child(11)){margin-top:2px}
+#f7 .f7nav .op:is(:nth-child(2),:nth-child(6),:nth-child(12),:nth-child(16)){margin-bottom:8px}
+#playback :is(#rewind7,#back7){font-family:'Segoe UI Symbol';border:1px solid #c3d8d6;border-radius:4px;width:30px;height:28px;background:#fff;color:#175760;font-size:12px;flex-shrink:0}
+#playback #back7.active{background:#c7f2e7}
+#playback #speed7{font-size:11px;width:75px;min-width:62px}
+#playback #timeSlider{flex:1 1 0;width:0}
+#f7 .f7delta code{display:block}
+#f7diff textarea,#f7 .f7path{width:100%}
+#f7diff textarea{height:220px}
+#f7tools .op{min-width:28px!important;padding:5px 9px}
+
+#f7[data-page=inputPlot] .f7item{padding:16px 8px;flex-wrap:wrap}
+#f7[data-page=inputPlot] .f7item svg{width:20px;height:20px;vertical-align:middle;color:#0c8778}
+#f7[data-page=inputPlot] .f7item b{line-height:2}
