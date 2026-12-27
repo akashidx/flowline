@@ -85,3 +85,5 @@ py -3.11 -m venv .venv
 ## 6　集成测试说明
 
 早期专项验证（如 `blend56/`、`site57/`、`return_skp51/`）保留开发期的场景与目录假设。它们可供阅读和移植，运行需要对应样本、可选工具和额外测试依赖。涉及原生建模软件时请使用环境变量 `BLENDER_EXE`、`SKETCHUP_API` 指定本机受信任的程序和库路径。发行版图集关联页只能在包含完整图集的目录中使用。建议从前四节的校验流程开始。
+
+请在 `offline-manual/` 下打开 Guide.html。docs 子目录内的 Markdown 为排版源稿。Guide.html、Evidence.html 中跳至 Tradeoff、Atlas、Studio 的 7 处链接需要完整桌面版。单独的练习 ZIP 无法补齐。reference/gallery.html 是发行目录用的模板。
