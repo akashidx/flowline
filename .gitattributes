@@ -1,0 +1,9 @@
+# Preserve original encoding and line endings of fixtures, checksummed files and source.
+* -text
+*.png binary
+*.webp binary
+*.jpg binary
+*.blend binary
+*.skp binary
+*.psd binary
+*.ico binary

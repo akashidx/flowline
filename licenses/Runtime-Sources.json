@@ -1,0 +1,43 @@
+{
+  "components": {
+    "Microsoft.Web.WebView2": {
+      "version": "1.0.3856.49",
+      "source": "https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3856.49",
+      "files": {
+        "webview/lib/Microsoft.Web.WebView2.Core.dll": {
+          "sha256": "8219a3135436c147f8eb02fb831e99596103eebc18b6d7b794ca93f4c67018a2",
+          "member": "lib/net462/Microsoft.Web.WebView2.Core.dll"
+        },
+        "webview/lib/Microsoft.Web.WebView2.WinForms.dll": {
+          "sha256": "c48f8d729dc531288d2c53a6241effe7922ed1b947850b2442008a945c098c48",
+          "member": "lib/net462/Microsoft.Web.WebView2.WinForms.dll"
+        },
+        "webview/lib/runtimes/win-arm64/native/WebView2Loader.dll": {
+          "sha256": "0937030efc718f3da77c5e0978fb5046e381d0bb7b01acaad31a535a1b588a33",
+          "member": "build/native/arm64/WebView2Loader.dll"
+        },
+        "webview/lib/runtimes/win-x64/native/WebView2Loader.dll": {
+          "sha256": "eb5335edeaa6f2122c044e82aab2351dc8c9b4e0fe5e578c71922fb61be285e7",
+          "member": "build/native/x64/WebView2Loader.dll"
+        },
+        "webview/lib/runtimes/win-x86/native/WebView2Loader.dll": {
+          "sha256": "04814b2c59314c6452d61b821a4a3a5c5f8e8577b55b985f6a7a4b59f8907ec5",
+          "member": "build/native/x86/WebView2Loader.dll"
+        }
+      }
+    },
+    "OpenSSL": {
+      "version": "3.0.13",
+      "source": "https://github.com/openssl/openssl/tree/openssl-3.0.13",
+      "files": {
+        "libcrypto-3.dll": "05fe080eab7fc535c51e10c1bd76a2f3e6217f9c91a25034774588881c3f99de",
+        "libssl-3.dll": "2e9fbcd8f7fdc13a5179533239811456554f2b3aa2fb10e1b17be0df81c79006"
+      }
+    }
+  },
+  "notices": {
+    "Microsoft-WebView2-SDK-NOTICE.txt": "106423785c5b7eba0a8e61d1837f2132e9c828e20ad530f565d981c1df60dd90",
+    "Microsoft-WebView2-SDK-LICENSE.txt": "0af8f1b807512aae39c2ac1aa4d0cae65cabecb6fd554b8439a5162a0d6eca55",
+    "OpenSSL-3.0.13-LICENSE.txt": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+  }
+}

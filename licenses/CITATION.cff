@@ -1,0 +1,76 @@
+cff-version: 1.2.0
+title: NASA POWER Data v10
+message: >-
+  If you use the NASA POWER Data, please cite it using the
+  metadata from this file.
+type: dataset
+authors:
+  - name: >-
+      NASA Prediction of Worldwide Energy Resources (POWER)
+      Project
+    city: Hampton
+    country: US
+    post-code: '23681'
+    address: NASA Langley Research Center
+    website: 'https://power.larc.nasa.gov/'
+    email: larc-power-project@mail.nasa.gov
+    alias: NASA POWER
+  - given-names: Paul
+    family-names: Stackhouse
+    name-suffix: Jr.
+    affiliation: NASA Langley Research Center​
+    orcid: 'https://orcid.org/0000-0002-2047-310X'
+  - given-names: Falguni
+    family-names: Patadia
+    affiliation: NASA Langley Research Center
+identifiers:
+  - type: other
+    value: NASA-0000112
+    description: NASA's Open Data Portal Unique Identifier
+  - type: url
+    value: >-
+      https://catalog.data.gov/dataset/prediction-of-worldwide-energy-resources-power
+    description: U.S. Government's Open Data
+url: 'https://power.larc.nasa.gov/'
+abstract: >-
+  The NASA Prediction Of Worldwide Energy Resources (POWER)
+  project, a cornerstone of NASA's Earth Action, improves
+  the accessibility and usage of NASA Earth observations to
+  support community research in three focus areas: renewable
+  energy development, building energy efficiency, and
+  agroclimatology applications. POWER helps communities
+  increase resilience amid observed climate variability
+  through the easy access of solar and meteorological data
+  through a variety of methods.
+keywords:
+  - Prediction Of Worldwide Energy Resources
+  - POWER
+  - National Aeronautics and Space Administration
+  - NASA
+  - Langley Research Center
+  - LaRC
+  - Near Real Time
+  - NRT
+  - Analysis Ready Data
+  - ARD
+  - Earth Observations
+  - EO
+  - Historical Data
+  - Earth Data
+  - Earth Science
+  - Earth Action Program
+  - Hourly Data
+  - Daily Data
+  - Monthly Data
+  - Annual Data
+  - Climatology Data
+  - Solar Irradiance
+  - Solar Radiation
+  - Meteorology
+  - Renewable Energy
+  - Sustainable Buildings
+  - Sustainable Infrastructure
+  - Agroclimatology
+license: CC-BY-4.0
+version: 10.0.0
+date-released: '2025-01-01'
