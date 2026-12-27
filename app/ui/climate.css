@@ -1,0 +1,31 @@
+.wx{display:grid;height:100%;grid-template-columns:300px minmax(0,1fr);background:#f4f7f7;font-size:13px;color:#143949;font-variant-numeric:tabular-nums}
+.wx aside,.wxsheet{min-height:0;overflow:auto}.wx aside{background:white;border-right:1px solid #d9e4e8;display:flex;flex-direction:column}.wx h2,.wx h3,.wxtop,.wxrow,.wxtype{display:flex;align-items:center;gap:10px}
+.wx h2{margin:0 18px;padding:20px 0 0;font-size:18px}.wx h2 b{font-size:11px;color:#007c71;padding:3px 6px;background:#e1f1ed;border-radius:5px}
+.wx h2 .ic{color:#068477}.wx-form{padding:16px 18px;position:relative}.wx-form label{font-size:12px;color:#547484;display:block;flex:1;min-width:0}
+.wx input,.wx select{display:block;width:100%;padding:8px;border:1px solid #cedde3;background:white;color:#183847;border-radius:5px;margin:5px 0 12px}
+.wx select{width:auto;min-width:86px;margin:0}.wx-form .sbtn{width:100%;justify-content:center}.wx small{font-size:12px;color:#607b87;font-weight:400}.wx-form small{display:block;margin-top:11px}
+#wxplaces{position:absolute;top:80px;background:white;left:14px;right:14px;box-shadow:0 5px 22px #12343e23;z-index:2;max-height:260px;overflow:auto;border:1px solid #cddde1;border-radius:6px}
+#wxplaces button,#wxnear button{display:block;text-align:left;padding:10px 17px;width:100%;border-bottom:1px solid #edf1f2;color:#213f4d}#wxplaces small{margin-top:5px}
+.wxtype{padding:6px 16px}.wxtype button{font-weight:600;font-size:13px}.wxtype .chosen{color:#02786c}#wxnear{overflow:auto;flex:1;min-height:110px}#wxnear button{display:flex;gap:6px;justify-content:space-between;align-items:center;padding:14px 17px}
+#wxnear small{display:block;margin-top:6px}#wxnear span{font-size:12px;color:#5d7a84}
+#wxnear .chosen,#wxnear button:hover,#wxplaces button:hover{background:#e8f6f2}#wxnear .chosen{box-shadow:inset 3px 0 #068477;color:#00695e}
+.wxcredit{padding:16px;font-size:11px;line-height:1.7;color:#607984}
+.wxsheet{padding:24px clamp(18px,3vw,50px) 30px}.wxtop{flex-wrap:wrap}.wxsheet h1{font-size:clamp(18px,1.85vw,28px);margin:7px 0 0}.wxtop small{color:#007b70;font-weight:600;letter-spacing:.055em}
+.wxsheet p{font-size:12px;color:#637984;line-height:1.7}.wxmetrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 16px}
+.wxmetrics div,.wxsheet section,.wxtable{background:white;border:1px solid #dce6e8;border-radius:9px;padding:16px 18px}.wxmetrics b{font-size:clamp(18px,1.7vw,30px);display:block;margin-top:7px;color:#12475a}.wx em{font-size:12px;font-style:normal;font-weight:400}
+.wx h3{margin:0;font-size:15px}.wxsheet section>svg,.wxsheet #hxplot>svg{display:block;width:100%;max-height:305px;margin-top:8px}.wxsheet text{font-size:13px;fill:#547486}.wx [data-month]{cursor:pointer}.wx [data-month]:hover rect:first-child{fill:#e5f4ef}
+.wxwarning{background:#faf3e4;color:#77572b;font-size:12px;padding:12px 16px;border-radius:6px;margin:14px 0;line-height:1.7}.wxtable{max-height:320px;overflow:auto;padding:0}
+.wxtable table{width:100%;border-collapse:collapse}.wxtable th,.wxtable td{padding:10px 17px;text-align:right;border-bottom:1px solid #e3eaee;font-size:12px}.wxtable th{text-align:right;position:sticky;top:0;background:#f9fbfa;color:#466574}.wxtable :is(td,th):first-child{text-align:left}
+#wxyear{color:#057f77}.wx .sbtn.primary:disabled{opacity:.52;cursor:default}
+@media(max-width:1200px){.wx{grid-template-columns:255px 1fr}.wxmetrics div{padding:12px}.wxtop{gap:7px}.wxsheet{padding:16px}.wx-form{padding:14px}.wx h2{font-size:16px}#top .navtab{padding:0 7px}}
+@media(max-width:1100px){#top .navtab{padding:0 6px;font-size:12px}#top .brand{width:122px}}
+
+.wxband{height:23px;display:flex;border-radius:4px;overflow:hidden;margin-top:16px}
+#wxresearch{padding:0;margin:9px 0 0;font-size:12px;color:#08776b;text-align:left}
+.wxsheet .wx-alert{color:#aa4c25;font-size:14px}
+.wxsection [hidden],.wxtop [hidden]{display:none!important}
+.wxtype{flex-wrap:wrap}
+.wxtype button{border-bottom:2px solid transparent;line-height:28px;padding:0 4px}
+.wxtype button.chosen{border-color:#007369}
+.wxsection .wxmetrics{grid-template-columns:repeat(3,1fr)}
+.wxsheet section .wxmetrics{grid-template-columns:repeat(3,1fr);margin:9px 0 24px}

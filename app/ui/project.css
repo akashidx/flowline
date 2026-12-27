@@ -1,0 +1,42 @@
+.project-dialog{width:min(650px,94vw);max-height:94vh;overflow:auto}
+.project-dialog h2{overflow-wrap:anywhere}
+.pr-pane{font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.pr-pane header,.pr-row,.pr-pick,.pr-pane section{display:flex;gap:14px;align-items:center;justify-content:space-between}
+.pr-pane header{color:#08705d;letter-spacing:.06em;font-size:12px;padding:2px 0 8px;border-bottom:2px solid #126359}
+.pr-row{padding:9px 0;border-bottom:1px solid #e4ebec}
+.pr-row b{min-width:52px;color:#067865}
+.pr-row span{flex:1}
+.pr-row small:last-child{min-width:66px;text-align:right}
+.pr-pane small{font-size:12px;color:#5b7180}
+.pr-pane section{background:#f1f7f6;border-radius:9px;padding:13px 15px;margin:14px 0;color:#476067;align-items:flex-start}
+.pr-pane section>div{flex:1}
+.pr-pane strong{display:block;color:#173b46;font-size:14px;margin:3px 0}
+.pr-dep{padding:7px 0;font-size:12px}.pr-dep summary{cursor:pointer;color:#1d6371}
+.pr-pane .pr-warn{color:#8b411e}
+.pr-pick select{flex:1;min-width:100px;font-size:13px;padding:7px}
+#prNote{margin-top:12px;font-size:13px;color:#775035}
+.project-dialog .actions{position:sticky;bottom:-23px;padding:10px 0;background:white;margin-top:6px}
+
+.pr-lesson{width:100%;display:flex;align-items:center;gap:16px;text-align:left;padding:14px 12px;border-bottom:1px solid #dfebea;color:var(--ink)}
+.pr-lesson:hover,.pr-lesson:focus-visible{background:#eef7f6;border-radius:7px}
+.pr-lesson>b{font-size:18px;font-weight:500;color:#007568}
+.pr-lesson span{flex:1;font-size:14px}
+.pr-lesson small{display:block;font-size:12px;color:#517182;padding-top:4px}
+
+#dialog.guard-dialog{width:min(610px,94vw)}
+#guard74 strong{display:block;color:#07645f;background:#e8f5f3;padding:11px 15px;border-radius:7px;overflow-wrap:anywhere}
+#guard74 p{line-height:1.68;margin:14px 0}
+#guard74 p+p{font-size:12px;color:#4b6575;margin-bottom:18px}
+#dialog.guard-dialog #ok{color:#994428;border-color:#e7c7b8}
+#dialog.guard-dialog #abort{margin-right:auto}
+#dialog.guard-dialog .actions{flex-wrap:wrap}
+
+#pop[data-owner=files]:not([hidden]){width:min(624px,96vw);max-width:96vw;max-height:calc(100vh - 122px);padding:5px 0 10px;display:grid;grid-template-columns:52% 48%;overflow:auto;box-shadow:0 12px 35px #123f542a}
+#pop[data-owner=files]>div{padding:0 10px;min-width:0}
+#pop[data-owner=files]>div+div{border-left:1px solid #e0e9e9}
+#pop[data-owner=files] section strong{display:block;color:#086b64;padding:11px 11px 6px;font-size:12px;letter-spacing:.08em}
+#pop[data-owner=files] section+section{border-top:1px solid #e3ebec;margin-top:7px}
+#pop[data-owner=files] button.tb{height:34px;padding:0 11px}
+#pop[data-owner=files] kbd{margin-left:auto;color:#526f82;font:12px 'Segoe UI',sans-serif;letter-spacing:.01em}
+#pop[data-owner=files] .tb:hover{background:#e2f3ee;color:#07534e}
+@media(max-height:640px){#pop[data-owner=files] button.tb{height:30px}}

@@ -1,0 +1,48 @@
+.phase-study{--ink:#143e42;--spruce:#00695e;--warm:#a64325;--mint:#e2f3ed;color:var(--ink);padding:0;max-height:94vh;width:min(1040px,95vw);max-width:96vw;font-size:13px;border:0;border-radius:12px;box-shadow:0 18px 64px #172f3955}
+.phase-study[open]{display:flex;flex-direction:column}
+.phase-study header,.phase-study footer,#phaseCard,.phase-bar,.phase-goals,#pfTest{display:flex;align-items:center;gap:12px}
+.phase-study header,.phase-study footer{padding:13px 22px;background:#f7f9f6;flex-shrink:0}
+.phase-study header{border-top:4px solid #016e60;justify-content:space-between}
+.phase-study h2{margin:4px 0 0;color:#103f3d;font-size:20px}
+.phase-study header small{font-size:10px;font-weight:700;letter-spacing:1.7px}
+#phaseBody{padding:0 22px 14px;overflow:auto;overscroll-behavior:contain}
+.phase-busy,.phase-alert{padding:26px 0;line-height:1.7}
+.phase-bar{padding:11px 0;border-bottom:1px solid #d9e5e1;justify-content:space-between}
+.phase-bar div{flex:1;border-right:1px solid #e1eae6}
+.phase-bar div:last-child{border:none}
+.phase-bar b,.phase-bar small,#phaseCard span,#phaseCard strong{display:block}
+.phase-bar b{margin-top:3px;font-size:15px}
+.phase-bar small,#phaseCard small,.phase-study footer span{color:#546e74;font-size:12px}
+.phase-charts{display:grid;grid-template-columns:1.3fr 1fr;gap:15px;padding:8px 0}
+#phaseGraph svg{display:block;width:100%;font-size:11.5px;max-height:153px;font-variant-numeric:tabular-nums}
+#phaseCard{background:#eff6f1;padding:10px 14px}
+#phaseCard img{width:41%;height:100px;object-fit:contain}
+#phaseCard strong{font-size:22px;color:#075f53;line-height:1.5}
+#phaseCard span{font-size:12px;line-height:1.65}
+.phase-goals{padding:10px 0;flex-wrap:wrap;border-top:1px solid #d9e5e1}
+.phase-goals label{white-space:nowrap}
+.phase-goals input{border:1px solid #a9c9c1;background:white;color:#004c43;padding:6px 4px;width:83px;border-radius:5px}
+.phase-goals input:disabled{background:#eef2f3}
+.phase-goals input:invalid{border-color:#bf4820}
+#phaseCap{width:108px}
+#phaseHint{color:var(--spruce);font-weight:700;margin-left:auto}
+.phase-grid{overflow-x:auto}
+.phase-study table{font-size:13px;min-width:760px;width:100%;border-spacing:0;font-variant-numeric:tabular-nums}
+.phase-study th,.phase-study td{text-align:right;white-space:nowrap;padding:5px 11px;height:28px;border-bottom:1px solid #e2ebe6}
+.phase-study th{background:#154e4a;color:white;font-size:12px;padding:8px 11px}
+.phase-study th:first-child,.phase-study td:first-child{text-align:center}
+.phase-study tr[data-share]:not([data-share="0"]){cursor:pointer}
+.phase-study tr[data-share]:hover{background:#f2f7f4}
+.phase-study tr.active td{background:#dcefe7;font-weight:650}
+.phase-study tr.active td:first-child{box-shadow:inset 4px 0 #087368}
+.phase-study tr button{border:none;background:transparent;text-decoration:underline;text-underline-offset:3px;color:#00584e;padding:0;cursor:pointer;font:inherit}
+.phase-study .warn,.phase-study .phase-alert,#phaseHint.alert,#phaseNotes{color:#983c1b}
+#phaseNotes,#phaseStatus,.phase-study details{font-size:12px;margin:8px 0 0;line-height:1.6;overflow-wrap:anywhere;user-select:text}
+#phaseNotes:empty,#phaseStatus:empty{display:none}
+.phase-study summary{cursor:pointer;color:#086657}
+.phase-study footer{border-top:1px solid #dce6e3;flex-wrap:wrap}
+.phase-study footer span{margin-right:auto}
+#pfTest{margin-top:7px;justify-content:space-between;flex-wrap:wrap}
+#pfTest button{color:#006657;border:1px solid #87b9ac}
+#pfTest b{color:#094e49}
+@media(max-width:900px){.phase-charts{grid-template-columns:1fr}#phaseCard img{height:75px;width:20%}.phase-study footer span{display:none}}

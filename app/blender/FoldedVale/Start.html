@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-Hans"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' file:">
+<title>栖谷里 · Folded Vale | Flowline</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#163a35;--muted:#48615b;--pine:#086c60;--sand:#b2572a;--line:#d7e0db;--paper:#f7f7f3}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Segoe UI","Microsoft YaHei UI",system-ui,sans-serif;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+input{position:absolute;left:-8000px}
+main{max-width:1110px;margin:0 auto;padding:0 38px 30px}
+.top{display:flex;gap:20px;align-items:center;justify-content:space-between;padding:17px 0;border-bottom:1px solid var(--line)}
+.top strong{font-size:13px;color:var(--pine);letter-spacing:.17em}
+.tabs{display:flex;align-items:center;gap:4px}
+label{color:var(--muted);font-weight:600;cursor:pointer;border-radius:24px;padding:5px 16px;font-size:14px}
+#chi:checked~main [for=chi],#eng:checked~main [for=eng]{color:white;background:var(--pine)}
+#chi:focus-visible~main [for=chi],#eng:focus-visible~main [for=eng]{outline:3px solid #eb995c;outline-offset:2px}
+#chi:checked~main .en,#eng:checked~main .zh{display:none}
+header{display:grid;grid-template-columns:1fr 1.14fr;align-items:center;gap:28px;margin:24px 0 22px}
+header article{padding:8px 0}
+figure{margin:0}
+figure img{display:block;width:100%;max-height:300px;object-fit:cover;border-radius:12px}
+figcaption{color:var(--muted);font-size:12px;margin:6px auto 0;text-align:center}
+small{color:var(--sand);font-size:12px;font-weight:700;letter-spacing:.13em}
+h1{font-size:44px;line-height:1.13;margin:7px 0 14px;letter-spacing:-.02em;font-weight:670}
+h2{font-size:23px;line-height:1.35;font-weight:680;margin:0 0 15px}
+h2 span{margin-right:12px;color:var(--pine);font-weight:500;font-size:.78em}
+h3{font-size:17px;margin:0 0 7px;font-weight:650}
+p{margin:0 0 9px}
+.hero{font-size:17px}
+.hint{color:var(--muted);font-size:14px}
+mark{font-weight:620;color:var(--pine);background:transparent}
+code{font:600 .96em "Cascadia Mono",Consolas,monospace;color:#70451f;white-space:nowrap}
+section{border-top:1px solid var(--line);padding:22px 0 20px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;counter-reset:step}
+.step{background:#fff;border:1px solid var(--line);border-radius:10px;padding:15px 17px}
+.step h3{display:flex;align-items:center;gap:8px;font-size:16px}
+.step h3:before{counter-increment:step;content:counter(step);display:grid;place-items:center;width:25px;height:25px;background:#e2f0ea;color:var(--pine);border-radius:50%;font-size:14px;flex:none}
+.step p{font-size:14px}
+.step code{font-size:13px}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:28px}
+.grid.reverse{grid-template-columns:1fr 1fr}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:right;margin:0 0 10px}
+th,td{white-space:nowrap;padding:9px 8px;border-bottom:1px solid var(--line)}
+th{text-align:right;color:var(--muted);font-weight:550;font-size:13px}
+th:first-child,td:first-child{text-align:left}
+td:nth-child(2){font-weight:650}
+.mild{background:#eef4ef}
+.notice{background:#f9eee4;border-left:3px solid #cb7643;border-radius:0 9px 9px 0;padding:15px 17px;margin-top:13px;font-size:14px}
+.notice h3{color:#91461e}
+.notice p:last-child,.step p:last-child,article p:last-child{margin-bottom:0}
+svg{max-width:100%;display:block;font-size:13px;font-family:inherit}
+.view{background:white;border:1px solid var(--line);border-radius:10px;padding:14px}
+.view svg{max-height:278px;margin:auto}
+.key{display:flex;justify-content:center;flex-wrap:wrap;gap:15px;font-size:12px;margin-top:5px}
+.key i{background:var(--pine);width:10px;height:10px;display:inline-block;border-radius:2px;margin-right:5px}
+.key span:nth-child(2) i{background:#cf6935}
+.key span:nth-child(3) i{background:#8a9c99}
+details{padding:7px 0;border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:630;color:var(--pine)}
+details p{font-size:14px;color:var(--muted);margin:7px 0}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding:15px 0}
+@media(max-width:860px){
+main{padding:0 20px 20px}header{gap:8px;grid-template-columns:1fr 1fr}h1{font-size:35px}.steps{grid-template-columns:1fr}.grid,.grid.reverse{grid-template-columns:1fr;gap:12px}figure img{max-height:none}
+}
+@media(max-width:620px){
+main{padding:0 15px 16px}.top{gap:6px}.top strong{font-size:11px;letter-spacing:.06em}label{padding:5px 9px}header{grid-template-columns:1fr;margin:14px 0}figure img{max-height:none}h2{font-size:21px}.hero{font-size:16px}
+}
+@media print{
+body{background:#fff;font-size:11pt}main{padding:0}.top{padding:5px 0}.tabs{display:none}
+header{grid-template-columns:1fr 1fr;margin:6px 0}.steps{grid-template-columns:repeat(3,1fr)}
+section,figure,details{break-inside:avoid}section{padding:8px 0}.grid,.grid.reverse{grid-template-columns:1fr 1fr}summary{display:block}
+.step{padding:8px}.step p,.hint,.notice,details p{font-size:10pt}
+}
+</style></head><body>
+<input type="radio" id="chi" name="language" checked>
+<input type="radio" id="eng" name="language">
+<main>
+<div class="top"><strong>FLOWLINE &nbsp; / &nbsp; SITE 01</strong>
+<div class="tabs"><label for="chi">中文</label><label for="eng" lang="en">English</label></div></div>
+<div class="zh" lang="zh-Hans">
+<header><article><small>场地练习 &nbsp; · &nbsp; 虚构数据</small>
+<h1>栖谷里</h1>
+<p class="hero">给社区 480 m² 的改造空间。屋面不动，一场两小时的雨后，哪种布局值得继续细化？</p>
+<p>只需 Flowline 和 <code>FoldedVale.json</code>。无需安装 SketchUp、Blender 或 Photoshop。</p>
+<p class="hint">12 个分区 &nbsp;·&nbsp; 27,941.625 m² &nbsp;·&nbsp; 高程 12.50–20.28 m</p></article>
+<figure><img src="FoldedVale.png" alt="栖谷里场地模型，红棕色 S2 和 S10 是两处屋面"><figcaption>分区编号与不透水率 &nbsp; / &nbsp; 等高距 0.25 m</figcaption></figure></header>
+<section><h2><span>01</span>从场地生成候选方案</h2>
+<div class="steps">
+<article class="step"><h3>导入地形</h3><p>在「场地模型」点「导入场地」，选择 <code>FoldedVale.json</code>。倍率填 <b>1</b>，保留原分区、坡度和宽度。</p><p>点「场地 + 降雨选案」，锁定 <mark>S2、S10</mark> 两处屋面。</p></article>
+<article class="step"><h3>指定降雨</h3><p>点「选降雨 CSV」，载入 <code>TenMinute.csv</code>。核对 <b>52 mm</b> 总雨深、<b>5 h</b> 退水和 <b>480 m²</b> 面积上限。</p><p>点「<mark>先改设计条件</mark>」，以便给球场限额。</p></article>
+<article class="step"><h3>控制改造范围</h3><p>选中 S4，分区上限填 <b>140 m²</b>。边界退距 <b>1 m</b>，单块最小面积 <b>50 m²</b>，每类最多 <b>8</b> 案。</p><p>勾选去硬化、雨水花园和组合试算。两项最低削减率均填 0，点「开始计算」。</p></article>
+</div></section>
+<section><h2><span>02</span>核对水量，再看位置</h2>
+<div class="grid">
+<article><p>这组设置生成 <b>24</b> 案。<b>7</b> 案含小于 50 m² 的分块，余下 <b>17</b> 案进入计算。基准另算一次。</p>
+<div class="scroll"><table><tr><th>比较方向</th><th>峰值 L/s</th><th>总量 m³</th><th>占地 m²</th></tr><tr><td>现状</td><td>481.13</td><td>1070</td><td>0.00</td></tr><tr><td>削峰优先</td><td>465.30</td><td>1010</td><td>480.00</td></tr><tr><td>减量优先</td><td>468.45</td><td>970</td><td>480.00</td></tr><tr class="mild"><td>综合平衡</td><td>466.63</td><td>990</td><td>480.00</td></tr></table></div>
+<p class="hint">地表径流每分钟保存一次。报告体积精度为 10 m³。各项都是示范计算，未用观测资料标定。</p>
+<p>综合平衡案比削峰案多 <b>1.34 L/s</b>，径流量少 <b>20 m³</b>。若把减量放在首位，可先查球场 S4 的花园位置会不会妨碍活动。</p></article>
+<figure class="view"><svg viewBox="-144 -135 258 208" role="img" aria-label="S3 + S8 + S12"><polygon points="-112.00000,14.25000 -86.50000,39.75000 -42.25000,59.50000 -54.00000,4.00000" fill="#e4eee7" stroke="#fff" stroke-width="1"/><polygon points="-54.00000,4.00000 -42.25000,59.50000 5.75000,39.00000 -5.75000,-7.00000" fill="#8a9c99" stroke="#fff" stroke-width="1"/><polygon points="-5.75000,-7.00000 5.75000,39.00000 59.25000,36.25000 29.00000,-8.25000" fill="#e4eee7" stroke="#fff" stroke-width="1"/><polygon points="29.00000,-8.25000 59.25000,36.25000 89.00000,2.25000 95.75000,-17.50000" fill="#e4eee7" stroke="#fff" stroke-width="1"/><polygon points="-127.75000,-14.75000 -112.00000,14.25000 -54.00000,4.00000 -61.00000,-45.25000" fill="#e4eee7" stroke="#fff" stroke-width="1"/><polygon points="-61.00000,-45.25000 -54.00000,4.00000 -5.75000,-7.00000 -14.00000,-40.00000" fill="#e4eee7" stroke="#fff" stroke-width="1"/><polygon points="-14.00000,-40.00000 -5.75000,-7.00000 29.00000,-8.25000 28.50000,-48.50000" fill="#e4eee7" stroke="#fff" stroke-width="1"/><polygon points="28.50000,-48.50000 29.00000,-8.25000 95.75000,-17.50000 93.00000,-62.50000" fill="#e4eee7" stroke="#fff" stroke-width="1"/><polygon points="-61.00000,-45.25000 -79.50000,-89.50000 -114.50000,-55.25000 -127.75000,-14.75000" fill="#e4eee7" stroke="#fff" stroke-width="1"/><polygon points="-79.50000,-89.50000 -61.00000,-45.25000 -14.00000,-40.00000 -34.00000,-94.50000" fill="#8a9c99" stroke="#fff" stroke-width="1"/><polygon points="-34.00000,-94.50000 -14.00000,-40.00000 28.50000,-48.50000 12.75000,-115.75000" fill="#e4eee7" stroke="#fff" stroke-width="1"/><polygon points="12.75000,-115.75000 28.50000,-48.50000 93.00000,-62.50000 60.25000,-104.25000" fill="#e4eee7" stroke="#fff" stroke-width="1"/><polygon points="42.00321,-66.84385 51.43877,-69.05367 53.84735,-72.93546 51.63754,-82.37101 47.75574,-84.77960 38.32019,-82.56978 35.91161,-78.68799 38.12142,-69.25243" fill="#cf6935" stroke="#fff" stroke-width=".7"/><polygon points="16.61085,22.51154 22.65519,21.00046 24.16627,18.48199 22.65519,12.43765 20.13672,10.92656 14.09238,12.43765 12.58129,14.95612 14.09238,21.00046" fill="#086c60" stroke="#fff" stroke-width=".7"/><polygon points="67.61111,-29.53622 74.86485,-31.11068 76.75795,-34.05341 75.18349,-41.30715 72.24076,-43.20024 64.98702,-41.62579 63.09393,-38.68306 64.66838,-31.42932" fill="#086c60" stroke="#fff" stroke-width=".7"/><text x="-73.69" y="31.38" text-anchor="middle" font-weight="650" fill="#203f39" style="font-size:8.6px">S1</text><text x="-24.06" y="25.88" text-anchor="middle" font-weight="650" fill="#fff" style="font-size:8.6px">S2</text><text x="23.06" y="4.20" text-anchor="middle" font-weight="650" fill="#203f39" style="font-size:8.6px">S3</text><text x="68.25" y="5.19" text-anchor="middle" font-weight="650" fill="#203f39" style="font-size:8.6px">S4</text><text x="-88.69" y="-8.44" text-anchor="middle" font-weight="650" fill="#203f39" style="font-size:8.6px">S5</text><text x="-33.69" y="-20.06" text-anchor="middle" font-weight="650" fill="#203f39" style="font-size:8.6px">S6</text><text x="9.44" y="-23.94" text-anchor="middle" font-weight="650" fill="#203f39" style="font-size:8.6px">S7</text><text x="61.56" y="-44.99" text-anchor="middle" font-weight="650" fill="#203f39" style="font-size:8.6px">S8</text><text x="-95.69" y="-49.19" text-anchor="middle" font-weight="650" fill="#203f39" style="font-size:8.6px">S9</text><text x="-47.12" y="-65.31" text-anchor="middle" font-weight="650" fill="#fff" style="font-size:8.6px">S10</text><text x="-1.69" y="-72.69" text-anchor="middle" font-weight="650" fill="#203f39" style="font-size:8.6px">S11</text><text x="48.62" y="-93.55" text-anchor="middle" font-weight="650" fill="#203f39" style="font-size:8.6px">S12</text><path d="M-126 -118 l-3 9 3 -2 3 2z M-126 -113 v13" stroke="#086c60" fill="#086c60"/><text x="-126" y="-122" fill="#086c60" text-anchor="middle" style="font-size:7px">+Y</text><path d="M42 54 v3 h50 v-3" fill="none" stroke="#203f39"/><text x="67" y="66" fill="#203f39" text-anchor="middle" style="font-size:7px">50 m</text></svg><div class="key"><span><i></i>雨水花园</span><span><i></i>去硬化</span><span><i></i>禁改屋面</span></div><figcaption>削峰案的水平投影 &nbsp; / &nbsp; +Y 向上</figcaption></figure></div>
+<div class="notice"><h3>复核一道坡，试着改变选择</h3>
+<p>三案都把 140.80 m² 雨水花园放在东侧坡道 S8。原三角地形在拟建范围内高差约 <b>0.63 m</b>。模型假定平底、表面蓄水深 0.15 m。需另核实通行宽度、竖向设计、进出水与土壤条件。</p>
+<p>如果坡道要保持畅通，再锁定 S8 后重算。此轮有 16 个候选进入计算，削峰案降至约 <b>450.21 L/s</b>。新约束改变了参与搜索的组合，不能推断锁区一定会降低径流。</p></div></section>
+<section><h2><span>03</span>复查输入与假设</h2>
+<div class="grid reverse"><article>
+<h3>每 10 分钟雨深 · mm</h3><svg viewBox="0 0 426 157" role="img" aria-label="52 mm / 120 min"><path d="M22 125 H425" stroke="#d6e1dc"/><text x="16" y="129" fill="#48615b" text-anchor="end">0</text><path d="M22 90 H425" stroke="#d6e1dc"/><text x="16" y="94" fill="#48615b" text-anchor="end">5</text><path d="M22 55 H425" stroke="#d6e1dc"/><text x="16" y="59" fill="#48615b" text-anchor="end">10</text><path d="M22 20 H425" stroke="#d6e1dc"/><text x="16" y="24" fill="#48615b" text-anchor="end">15</text><rect x="29" y="125" width="23" height="0" rx="2" fill="#278277"/><text x="40" y="144" fill="#48615b" text-anchor="middle">0</text><rect x="62" y="118" width="23" height="7" rx="2" fill="#278277"/><text x="73" y="144" fill="#48615b" text-anchor="middle">10</text><rect x="95" y="118" width="23" height="7" rx="2" fill="#278277"/><text x="106" y="144" fill="#48615b" text-anchor="middle">20</text><rect x="128" y="111" width="23" height="14" rx="2" fill="#278277"/><text x="139" y="144" fill="#48615b" text-anchor="middle">30</text><rect x="161" y="104" width="23" height="21" rx="2" fill="#278277"/><text x="172" y="144" fill="#48615b" text-anchor="middle">40</text><rect x="194" y="83" width="23" height="42" rx="2" fill="#278277"/><text x="205" y="144" fill="#48615b" text-anchor="middle">50</text><rect x="227" y="20" width="23" height="105" rx="2" fill="#cf6935"/><text x="238" y="144" fill="#48615b" text-anchor="middle">60</text><rect x="260" y="62" width="23" height="63" rx="2" fill="#278277"/><text x="271" y="144" fill="#48615b" text-anchor="middle">70</text><rect x="293" y="83" width="23" height="42" rx="2" fill="#278277"/><text x="304" y="144" fill="#48615b" text-anchor="middle">80</text><rect x="326" y="90" width="23" height="35" rx="2" fill="#278277"/><text x="337" y="144" fill="#48615b" text-anchor="middle">90</text><rect x="359" y="111" width="23" height="14" rx="2" fill="#278277"/><text x="370" y="144" fill="#48615b" text-anchor="middle">100</text><rect x="392" y="111" width="23" height="14" rx="2" fill="#278277"/><text x="403" y="144" fill="#48615b" text-anchor="middle">110</text></svg>
+<p class="hint">横轴为时段起点，单位分钟。最高一段雨深 15 mm，折合 90 mm/h。毛降雨量 1,452.96 m³。2025-01-01 仅为相对时间起点。</p></article>
+<article><details><summary>核查分区与参数</summary><p>打开 Zones.csv 核对编号、用途、水平面积和不透水率。按三角面水平投影面积加权计算平均坡度。宽度用分区面积除以最低点到最远顶点的水平距离。各区各有一个自由排口，O10 和 O11 在平面上重合。</p></details><details><summary>对照原始 SWMM 输入</summary><p>Reference.inp 是本练习的未改造基准，可直接在 Flowline 打开。Horton 最大和最小下渗率为 75、6 mm/h，衰减常数 4 h⁻¹，干燥时间 7 天。不透水和透水地表糙率分别为 0.013、0.15，洼蓄深 1.5、4 mm。不透水区有 25% 不计洼蓄。</p></details><details><summary>检查改造假设</summary><p>去硬化把相应面积从不透水面转为透水面。雨水花园示范土层厚 500 mm，饱和导水率 15 mm/h，表面蓄水 150 mm，每区最多占 5%，每单元最多 150 m²。按占地 10 倍估算汇入硬化面，上限为剩余硬化面径流的 60%。一块占地可含多个单元。</p></details><details><summary>需要三维软件吗？</summary><p>本页和场地选案用 JSON 即可。FoldedVale.skp 与 FoldedVale.blend 是同一米制场地的可编辑副本。读取原生格式须有相应本机程序。保持每个分区仅一层外露面，检查实际铺装、树木、管线和地下水。</p></details></article></div></section>
+<footer>虚构练习。独立排口模型只能比较地表径流，无法推断管网能力、积水深度或施工可行性。</footer></div>
+<div class="en" lang="en">
+<header><article><small>FIELD EXERCISE &nbsp; · &nbsp; FICTIONAL SITE</small><h1>Folded Vale</h1>
+<p class="hero">Keep both roofs and use up to 480 m² for improvements. Which layout deserves a closer look after a two-hour storm?</p>
+<p>Use Flowline with <code>FoldedVale.json</code>. SketchUp, Blender and Photoshop are optional.</p>
+<p class="hint">12 catchments &nbsp;·&nbsp; 27,941.625 m² &nbsp;·&nbsp; elevations 12.50–20.28 m</p></article>
+<figure><img src="FoldedVale.png" alt="Folded Vale with two terracotta roofs, S2 and S10"><figcaption>Catchment IDs and impervious cover &nbsp; / &nbsp; 0.25 m contours</figcaption></figure></header>
+<section><h2><span>01</span>Build alternatives from the site</h2>
+<div class="steps">
+<article class="step"><h3>Import terrain</h3><p>In 3D site, choose Import site and open <code>FoldedVale.json</code>. Use scale <b>1</b>. Keep the original zones, widths and slopes.</p><p>Choose Site + storm and lock both roofs, <mark>S2 and S10</mark>.</p></article>
+<article class="step"><h3>Set the storm</h3><p>Choose Rain CSV and open <code>TenMinute.csv</code>. Check <b>52 mm</b> of rain and <b>5 h</b> of dry time. Set the area limit to <b>480 m²</b>.</p><p>Choose <mark>Edit constraints</mark> to add a limit for the court.</p></article>
+<article class="step"><h3>Limit the footprint</h3><p>Set the S4 zone cap to <b>140 m²</b>. Use a <b>1 m</b> setback, <b>50 m²</b> minimum footprint and <b>8</b> trials per measure.</p><p>Enable Depaving, Rain garden and Combine. Leave both targets at zero. Choose Start search.</p></article>
+</div></section>
+<section><h2><span>02</span>Check the results and the location</h2><div class="grid">
+<article><p>Of <b>24</b> candidates, <b>7</b> contain a footprint below 50 m². The engine tests <b>17</b> alternatives and one reference.</p>
+<div class="scroll"><table><tr><th>Priority</th><th>Peak L/s</th><th>Volume m³</th><th>Area m²</th></tr><tr><td>Reference</td><td>481.13</td><td>1070</td><td>0.00</td></tr><tr><td>Peak</td><td>465.30</td><td>1010</td><td>480.00</td></tr><tr><td>Volume</td><td>468.45</td><td>970</td><td>480.00</td></tr><tr class="mild"><td>Balanced</td><td>466.63</td><td>990</td><td>480.00</td></tr></table></div>
+<p class="hint">Surface runoff is saved every minute. Reported volume increments are 10 m³. This exercise uses uncalibrated assumptions.</p>
+<p>The balanced layout raises peak runoff by <b>1.34 L/s</b> compared with the peak option while saving <b>20 m³</b>. If volume matters most, first check whether the rain garden would interfere with play on court S4.</p></article>
+<figure class="view"><svg viewBox="-144 -135 258 208" role="img" aria-label="S3 + S8 + S12"><polygon points="-112.00000,14.25000 -86.50000,39.75000 -42.25000,59.50000 -54.00000,4.00000" fill="#e4eee7" stroke="#fff" stroke-width="1"/><polygon points="-54.00000,4.00000 -42.25000,59.50000 5.75000,39.00000 -5.75000,-7.00000" fill="#8a9c99" stroke="#fff" stroke-width="1"/><polygon points="-5.75000,-7.00000 5.75000,39.00000 59.25000,36.25000 29.00000,-8.25000" fill="#e4eee7" stroke="#fff" stroke-width="1"/><polygon points="29.00000,-8.25000 59.25000,36.25000 89.00000,2.25000 95.75000,-17.50000" fill="#e4eee7" stroke="#fff" stroke-width="1"/><polygon points="-127.75000,-14.75000 -112.00000,14.25000 -54.00000,4.00000 -61.00000,-45.25000" fill="#e4eee7" stroke="#fff" stroke-width="1"/><polygon points="-61.00000,-45.25000 -54.00000,4.00000 -5.75000,-7.00000 -14.00000,-40.00000" fill="#e4eee7" stroke="#fff" stroke-width="1"/><polygon points="-14.00000,-40.00000 -5.75000,-7.00000 29.00000,-8.25000 28.50000,-48.50000" fill="#e4eee7" stroke="#fff" stroke-width="1"/><polygon points="28.50000,-48.50000 29.00000,-8.25000 95.75000,-17.50000 93.00000,-62.50000" fill="#e4eee7" stroke="#fff" stroke-width="1"/><polygon points="-61.00000,-45.25000 -79.50000,-89.50000 -114.50000,-55.25000 -127.75000,-14.75000" fill="#e4eee7" stroke="#fff" stroke-width="1"/><polygon points="-79.50000,-89.50000 -61.00000,-45.25000 -14.00000,-40.00000 -34.00000,-94.50000" fill="#8a9c99" stroke="#fff" stroke-width="1"/><polygon points="-34.00000,-94.50000 -14.00000,-40.00000 28.50000,-48.50000 12.75000,-115.75000" fill="#e4eee7" stroke="#fff" stroke-width="1"/><polygon points="12.75000,-115.75000 28.50000,-48.50000 93.00000,-62.50000 60.25000,-104.25000" fill="#e4eee7" stroke="#fff" stroke-width="1"/><polygon points="42.00321,-66.84385 51.43877,-69.05367 53.84735,-72.93546 51.63754,-82.37101 47.75574,-84.77960 38.32019,-82.56978 35.91161,-78.68799 38.12142,-69.25243" fill="#cf6935" stroke="#fff" stroke-width=".7"/><polygon points="16.61085,22.51154 22.65519,21.00046 24.16627,18.48199 22.65519,12.43765 20.13672,10.92656 14.09238,12.43765 12.58129,14.95612 14.09238,21.00046" fill="#086c60" stroke="#fff" stroke-width=".7"/><polygon points="67.61111,-29.53622 74.86485,-31.11068 76.75795,-34.05341 75.18349,-41.30715 72.24076,-43.20024 64.98702,-41.62579 63.09393,-38.68306 64.66838,-31.42932" fill="#086c60" stroke="#fff" stroke-width=".7"/><text x="-73.69" y="31.38" text-anchor="middle" font-weight="650" fill="#203f39" style="font-size:8.6px">S1</text><text x="-24.06" y="25.88" text-anchor="middle" font-weight="650" fill="#fff" style="font-size:8.6px">S2</text><text x="23.06" y="4.20" text-anchor="middle" font-weight="650" fill="#203f39" style="font-size:8.6px">S3</text><text x="68.25" y="5.19" text-anchor="middle" font-weight="650" fill="#203f39" style="font-size:8.6px">S4</text><text x="-88.69" y="-8.44" text-anchor="middle" font-weight="650" fill="#203f39" style="font-size:8.6px">S5</text><text x="-33.69" y="-20.06" text-anchor="middle" font-weight="650" fill="#203f39" style="font-size:8.6px">S6</text><text x="9.44" y="-23.94" text-anchor="middle" font-weight="650" fill="#203f39" style="font-size:8.6px">S7</text><text x="61.56" y="-44.99" text-anchor="middle" font-weight="650" fill="#203f39" style="font-size:8.6px">S8</text><text x="-95.69" y="-49.19" text-anchor="middle" font-weight="650" fill="#203f39" style="font-size:8.6px">S9</text><text x="-47.12" y="-65.31" text-anchor="middle" font-weight="650" fill="#fff" style="font-size:8.6px">S10</text><text x="-1.69" y="-72.69" text-anchor="middle" font-weight="650" fill="#203f39" style="font-size:8.6px">S11</text><text x="48.62" y="-93.55" text-anchor="middle" font-weight="650" fill="#203f39" style="font-size:8.6px">S12</text><path d="M-126 -118 l-3 9 3 -2 3 2z M-126 -113 v13" stroke="#086c60" fill="#086c60"/><text x="-126" y="-122" fill="#086c60" text-anchor="middle" style="font-size:7px">+Y</text><path d="M42 54 v3 h50 v-3" fill="none" stroke="#203f39"/><text x="67" y="66" fill="#203f39" text-anchor="middle" style="font-size:7px">50 m</text></svg><div class="key"><span><i></i>Rain garden</span><span><i></i>Depaving</span><span><i></i>Locked roofs</span></div><figcaption>Peak option in plan &nbsp; / &nbsp; +Y up</figcaption></figure></div>
+<div class="notice"><h3>Check the east ramp</h3>
+<p>All three layouts place a 140.80 m² garden on ramp S8. The original terrain spans <b>0.63 m</b> of elevation inside the proposed footprint. The model assumes a level bed with 0.15 m of surface storage. Check access, grading, drainage and soil separately.</p>
+<p>To keep the ramp clear, lock S8 as well and rerun. This time 16 alternatives reach simulation and the lowest tested peak is about <b>450.21 L/s</b>. The constraints change the finite set of combinations explored. Protecting a zone does not guarantee less runoff.</p></div></section>
+<section><h2><span>03</span>Verify the inputs</h2>
+<div class="grid reverse"><article>
+<h3>Depth per 10-minute interval · mm</h3><svg viewBox="0 0 426 157" role="img" aria-label="52 mm / 120 min"><path d="M22 125 H425" stroke="#d6e1dc"/><text x="16" y="129" fill="#48615b" text-anchor="end">0</text><path d="M22 90 H425" stroke="#d6e1dc"/><text x="16" y="94" fill="#48615b" text-anchor="end">5</text><path d="M22 55 H425" stroke="#d6e1dc"/><text x="16" y="59" fill="#48615b" text-anchor="end">10</text><path d="M22 20 H425" stroke="#d6e1dc"/><text x="16" y="24" fill="#48615b" text-anchor="end">15</text><rect x="29" y="125" width="23" height="0" rx="2" fill="#278277"/><text x="40" y="144" fill="#48615b" text-anchor="middle">0</text><rect x="62" y="118" width="23" height="7" rx="2" fill="#278277"/><text x="73" y="144" fill="#48615b" text-anchor="middle">10</text><rect x="95" y="118" width="23" height="7" rx="2" fill="#278277"/><text x="106" y="144" fill="#48615b" text-anchor="middle">20</text><rect x="128" y="111" width="23" height="14" rx="2" fill="#278277"/><text x="139" y="144" fill="#48615b" text-anchor="middle">30</text><rect x="161" y="104" width="23" height="21" rx="2" fill="#278277"/><text x="172" y="144" fill="#48615b" text-anchor="middle">40</text><rect x="194" y="83" width="23" height="42" rx="2" fill="#278277"/><text x="205" y="144" fill="#48615b" text-anchor="middle">50</text><rect x="227" y="20" width="23" height="105" rx="2" fill="#cf6935"/><text x="238" y="144" fill="#48615b" text-anchor="middle">60</text><rect x="260" y="62" width="23" height="63" rx="2" fill="#278277"/><text x="271" y="144" fill="#48615b" text-anchor="middle">70</text><rect x="293" y="83" width="23" height="42" rx="2" fill="#278277"/><text x="304" y="144" fill="#48615b" text-anchor="middle">80</text><rect x="326" y="90" width="23" height="35" rx="2" fill="#278277"/><text x="337" y="144" fill="#48615b" text-anchor="middle">90</text><rect x="359" y="111" width="23" height="14" rx="2" fill="#278277"/><text x="370" y="144" fill="#48615b" text-anchor="middle">100</text><rect x="392" y="111" width="23" height="14" rx="2" fill="#278277"/><text x="403" y="144" fill="#48615b" text-anchor="middle">110</text></svg>
+<p class="hint">The axis shows the start minute. A depth of 15 mm over ten minutes equals 90 mm/h. Total rain volume is 1,452.96 m³. The date 2025-01-01 is a placeholder for elapsed time.</p></article>
+<article><details><summary>Check the catchments</summary><p>Zones.csv lists IDs, uses, horizontal areas and impervious cover. Mean slope is weighted by projected triangle area. Effective width is area divided by the horizontal distance from the low point to the farthest vertex. Each zone has a free outlet. O10 and O11 share XY coordinates.</p></details><details><summary>Compare the SWMM inputs</summary><p>Open Reference.inp in Flowline to inspect the baseline. Horton maximum and minimum infiltration rates are 75 and 6 mm/h, decay is 4 h⁻¹, and drying time is 7 days. Impervious and pervious roughness values are 0.013 and 0.15. Depression storage is 1.5 and 4 mm respectively. A quarter of impervious land has zero storage.</p></details><details><summary>Check treatment assumptions</summary><p>Depaving shifts impervious area to pervious cover. Rain gardens assume 500 mm of soil, 15 mm/h saturated conductivity and 150 mm surface storage. Limits are 5% of each catchment and 150 m² per unit. Assumed tributary impervious area is ten times the footprint, capped at 60% of remaining impervious runoff. Several units may share a footprint.</p></details><details><summary>Do I need design software?</summary><p>JSON is sufficient for this exercise. FoldedVale.skp and FoldedVale.blend are editable copies of the same metric surfaces for their respective programs. Keep a single exposed skin per zone. Check actual paving, trees, utilities and groundwater.</p></details></article></div></section>
+<footer>Fictional exercise with independent outlets. Surface runoff alone cannot establish pipe capacity, flood depth or construction feasibility.</footer></div>
+</main></body></html>

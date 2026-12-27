@@ -1,0 +1,170 @@
+{
+  "format": "FLSOIL1",
+  "source": "ISRIC – World Soil Information, SoilGrids",
+  "sourceUrl": "https://docs.isric.org/globaldata/soilgrids/SoilGrids_faqs_04.html",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "ISRIC – World Soil Information. SoilGrids 2.0, Poggio et al. (2021). Soil water retention, Turek et al. (2023).",
+  "citations": [
+    "https://doi.org/10.5194/soil-7-217-2021",
+    "https://doi.org/10.1016/j.iswcr.2022.08.001"
+  ],
+  "referenceYear": null,
+  "publicationYears": [
+    2021,
+    2023
+  ],
+  "depthCm": [
+    0,
+    5
+  ],
+  "sourceSpacingMetres": 250,
+  "step": 0.025,
+  "crs": "EPSG:4326",
+  "bounds": [
+    72,
+    3,
+    136,
+    55
+  ],
+  "columns": 2560,
+  "rows": 2080,
+  "modifications": "ISRIC WCS subset, reprojection and server resampling over fixed regional extent. Raw Int16 codes repacked losslessly. Lookup converts to percent by division by 10.",
+  "observationPeriod": "Multi-year model predictions. No single observation year.",
+  "use": "Regional context only. No site infiltration, conductivity, HSG or CN is inferred.",
+  "nodata": -32768,
+  "quality": {
+    "cells": 5324800,
+    "complete": 3408759,
+    "partial": 17420,
+    "empty": 1898621,
+    "textureTotalRangePct": [
+      99.8,
+      100.3
+    ],
+    "reversedMeanWater": 141,
+    "reversedQuantiles": 0
+  },
+  "fields": {
+    "clayPct": {
+      "url": "https://maps.isric.org/mapserv/clay?SERVICE=WCS&VERSION=1.0.0&REQUEST=GetCoverage&COVERAGE=clay_0-5cm_mean&CRS=EPSG:4326&RESPONSE_CRS=EPSG:4326&BBOX=72,3,136,55&WIDTH=2560&HEIGHT=2080&FORMAT=GEOTIFF_INT16",
+      "name": "clay_0-5cm_mean_2560x2080.tif",
+      "bytes": 3261489,
+      "utc": "2026-12-26T05:13:09.102625+00:00",
+      "sha256": "baf37dad492dce05ee267f9951c9eda70b9b31826832c45751ba42c4ff5f0254",
+      "contentType": "image/tiff",
+      "serverDate": "Sat, 26 Dec 2026 05:13:11 GMT",
+      "layer": "clay_0-5cm_mean",
+      "valid": 3417230,
+      "minPct": 5.6,
+      "maxPct": 63.9
+    },
+    "siltPct": {
+      "url": "https://maps.isric.org/mapserv/silt?SERVICE=WCS&VERSION=1.0.0&REQUEST=GetCoverage&COVERAGE=silt_0-5cm_mean&CRS=EPSG:4326&RESPONSE_CRS=EPSG:4326&BBOX=72,3,136,55&WIDTH=2560&HEIGHT=2080&FORMAT=GEOTIFF_INT16",
+      "name": "silt_0-5cm_mean_2560x2080.tif",
+      "bytes": 3415854,
+      "utc": "2026-12-26T05:14:29.153309+00:00",
+      "sha256": "dbfa408032daa52f812e6dec3a7e8795c2f2571e53aebd8e93d65bbfab8eee2a",
+      "contentType": "image/tiff",
+      "serverDate": "Sat, 26 Dec 2026 05:14:32 GMT",
+      "layer": "silt_0-5cm_mean",
+      "valid": 3417230,
+      "minPct": 5.7,
+      "maxPct": 80.3
+    },
+    "sandPct": {
+      "url": "https://maps.isric.org/mapserv/sand?SERVICE=WCS&VERSION=1.0.0&REQUEST=GetCoverage&COVERAGE=sand_0-5cm_mean&CRS=EPSG:4326&RESPONSE_CRS=EPSG:4326&BBOX=72,3,136,55&WIDTH=2560&HEIGHT=2080&FORMAT=GEOTIFF_INT16",
+      "name": "sand_0-5cm_mean_2560x2080.tif",
+      "bytes": 3446319,
+      "utc": "2026-12-26T05:15:59.909676+00:00",
+      "sha256": "e0713c0e010f28515b7a3b466c182b664642ae3c99e832fc0248a84ad43af717",
+      "contentType": "image/tiff",
+      "serverDate": "Sat, 26 Dec 2026 05:16:02 GMT",
+      "layer": "sand_0-5cm_mean",
+      "valid": 3417230,
+      "minPct": 2.7,
+      "maxPct": 82.5
+    },
+    "wv33Pct": {
+      "url": "https://maps.isric.org/mapserv/wv0033?SERVICE=WCS&VERSION=1.0.0&REQUEST=GetCoverage&COVERAGE=wv0033_0-5cm_mean&CRS=EPSG:4326&RESPONSE_CRS=EPSG:4326&BBOX=72,3,136,55&WIDTH=2560&HEIGHT=2080&FORMAT=GEOTIFF_INT16",
+      "name": "wv0033_0-5cm_mean_2560x2080.tif",
+      "bytes": 3011848,
+      "utc": "2026-12-26T05:11:12.956727+00:00",
+      "sha256": "e4218160131de5d7399b5195a4bb194d6d6ddb8531a7b173703185c160a9c6f8",
+      "contentType": "image/tiff",
+      "serverDate": "Sat, 26 Dec 2026 05:11:15 GMT",
+      "layer": "wv0033_0-5cm_mean",
+      "valid": 3417555,
+      "minPct": 18.0,
+      "maxPct": 46.6
+    },
+    "wv33Q05Pct": {
+      "url": "https://maps.isric.org/mapserv/wv0033?SERVICE=WCS&VERSION=1.0.0&REQUEST=GetCoverage&COVERAGE=wv0033_0-5cm_Q0.05&CRS=EPSG:4326&RESPONSE_CRS=EPSG:4326&BBOX=72,3,136,55&WIDTH=2560&HEIGHT=2080&FORMAT=GEOTIFF_INT16",
+      "name": "wv0033_0-5cm_Q0.05_2560x2080.tif",
+      "bytes": 3356324,
+      "utc": "2026-12-26T05:16:59.016602+00:00",
+      "sha256": "215256e8de5a3491563a6e1da88aa07e95b2267428e3a0c4f4bc5889431ecb7b",
+      "contentType": "image/tiff",
+      "serverDate": "Sat, 26 Dec 2026 05:17:01 GMT",
+      "layer": "wv0033_0-5cm_Q0.05",
+      "valid": 3417555,
+      "minPct": 2.5,
+      "maxPct": 35.6
+    },
+    "wv33Q95Pct": {
+      "url": "https://maps.isric.org/mapserv/wv0033?SERVICE=WCS&VERSION=1.0.0&REQUEST=GetCoverage&COVERAGE=wv0033_0-5cm_Q0.95&CRS=EPSG:4326&RESPONSE_CRS=EPSG:4326&BBOX=72,3,136,55&WIDTH=2560&HEIGHT=2080&FORMAT=GEOTIFF_INT16",
+      "name": "wv0033_0-5cm_Q0.95_2560x2080.tif",
+      "bytes": 3088372,
+      "utc": "2026-12-26T05:16:15.627534+00:00",
+      "sha256": "1e55af33f7e15e60a4f50c3059ac3c7db4496019696cb7a33a9c44062ac9afb8",
+      "contentType": "image/tiff",
+      "serverDate": "Sat, 26 Dec 2026 05:16:17 GMT",
+      "layer": "wv0033_0-5cm_Q0.95",
+      "valid": 3417555,
+      "minPct": 34.4,
+      "maxPct": 64.4
+    },
+    "wv1500Pct": {
+      "url": "https://maps.isric.org/mapserv/wv1500?SERVICE=WCS&VERSION=1.0.0&REQUEST=GetCoverage&COVERAGE=wv1500_0-5cm_mean&CRS=EPSG:4326&RESPONSE_CRS=EPSG:4326&BBOX=72,3,136,55&WIDTH=2560&HEIGHT=2080&FORMAT=GEOTIFF_INT16",
+      "name": "wv1500_0-5cm_mean_2560x2080.tif",
+      "bytes": 2557012,
+      "utc": "2026-12-26T05:12:15.678739+00:00",
+      "sha256": "ba164ad611c37a2a70e60aaf2304cc68745d17db337a19a5d15b1656efa43286",
+      "contentType": "image/tiff",
+      "serverDate": "Sat, 26 Dec 2026 05:12:17 GMT",
+      "layer": "wv1500_0-5cm_mean",
+      "valid": 3418279,
+      "minPct": 5.3,
+      "maxPct": 30.1
+    },
+    "wv1500Q05Pct": {
+      "url": "https://maps.isric.org/mapserv/wv1500?SERVICE=WCS&VERSION=1.0.0&REQUEST=GetCoverage&COVERAGE=wv1500_0-5cm_Q0.05&CRS=EPSG:4326&RESPONSE_CRS=EPSG:4326&BBOX=72,3,136,55&WIDTH=2560&HEIGHT=2080&FORMAT=GEOTIFF_INT16",
+      "name": "wv1500_0-5cm_Q0.05_2560x2080.tif",
+      "bytes": 2506496,
+      "utc": "2026-12-26T05:15:09.344824+00:00",
+      "sha256": "e802f6c3e4b32fa42be5dc194ce84012250937d486adef0319f5cf870e6ffb64",
+      "contentType": "image/tiff",
+      "serverDate": "Sat, 26 Dec 2026 05:15:11 GMT",
+      "layer": "wv1500_0-5cm_Q0.05",
+      "valid": 3418279,
+      "minPct": 1.0,
+      "maxPct": 21.1
+    },
+    "wv1500Q95Pct": {
+      "url": "https://maps.isric.org/mapserv/wv1500?SERVICE=WCS&VERSION=1.0.0&REQUEST=GetCoverage&COVERAGE=wv1500_0-5cm_Q0.95&CRS=EPSG:4326&RESPONSE_CRS=EPSG:4326&BBOX=72,3,136,55&WIDTH=2560&HEIGHT=2080&FORMAT=GEOTIFF_INT16",
+      "name": "wv1500_0-5cm_Q0.95_2560x2080.tif",
+      "bytes": 3041290,
+      "utc": "2026-12-26T05:13:57.228133+00:00",
+      "sha256": "77d48bba3dad5c554c46103f555a319fda8a94b9ecb21721bfb3d310e4f4fd37",
+      "contentType": "image/tiff",
+      "serverDate": "Sat, 26 Dec 2026 05:13:59 GMT",
+      "layer": "wv1500_0-5cm_Q0.95",
+      "valid": 3418279,
+      "minPct": 14.1,
+      "maxPct": 45.7
+    }
+  },
+  "file": "soil.bin",
+  "bytes": 28448757,
+  "sha256": "dfb4d5caa6d5a3da7d41669ceec088c5d560911ffae74666ebba65e5bb0056a2"
+}

@@ -1,0 +1,60 @@
+#section70 [data-sc=folio]{background:#ffedcf;color:#774416;border-color:#d3aa70}
+#folio71{margin:auto;overflow:hidden;border:0;border-radius:10px;padding:0;background:#fbfaf5;color:#103f3b;width:min(1750px,98vw);height:min(1160px,97vh);max-height:97vh;max-width:98vw}
+#folio71[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+#folio71::backdrop{background:#0c202bee}
+#folio71 .fl-body{display:grid;grid-template-columns:minmax(0,1fr) clamp(288px,22vw,360px);min-width:0;min-height:0}
+#folio71 .fl-stage{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;min-height:0;background:#29494a}
+#folio71 .fl-view{overflow:auto;min-width:0;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8aafaa #274845}
+#folio71 .fl-paper{position:relative;overflow:hidden;margin:0 auto;box-shadow:0 2px 16px #0002;background:#faf9f4}
+#folio71 .fl-view img{display:block;position:absolute;max-width:none;max-height:none;cursor:grab;user-select:none;touch-action:none}
+#folio71 .fl-moving img{cursor:grabbing}
+#folio71 .fl-tools{display:flex;align-items:center;gap:7px;color:#e4f1e4;padding:8px 14px;background:#1e3d40}
+#folio71 .fl-tools small{margin-left:auto;opacity:.86}
+#folio71 .fl-tools button{min-width:34px;background:transparent;color:white;padding:4px 10px;border-color:#74948e}
+#folio71 .fl-tools output{min-width:43px;text-align:center}
+#folio71 .fl-side{padding:20px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;background:white}
+#folio71 .fl-index{font-size:15px;overflow-wrap:anywhere}
+#folio71 .fl-hints{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:15px}
+#folio71 .fl-hints button{justify-content:flex-start;padding:10px 7px}
+#folio71 .fl-hints button[aria-pressed=true]{background:#146958;border-color:#146958;color:white}
+#folio71 .fl-side p{font-size:13px;line-height:1.65;margin:12px 0;color:#425d58;overflow-wrap:anywhere}
+#folio71 .fl-side p:empty{display:none}
+#folio71 #flRisk,#folio71 #flReply.sc-bad{color:#a13f18;font-weight:600;background:#fff0da;border-radius:4px;padding:10px}
+#folio71 .fl-delivery{border-top:1px solid #bfd1c6;padding-top:14px;margin-top:16px}
+#folio71 .fl-delivery>div{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#folio71 .fl-edit{border-top:1px dashed #cfded7;padding-top:11px;font-weight:600}
+#folio71 #flFiles{margin:6px 0}
+#folio71 .fl-native label,#folio71 .fl-edit{display:flex;align-items:center;gap:5px;cursor:pointer}
+#folio71 .fl-native input,#folio71 .fl-edit input{accent-color:#146958}
+#folio71 .fl-delivery>button{width:100%;margin-top:7px;padding:10px}
+#folio71 [data-folio=save]{background:#096758;color:white}
+#folio71 #flReply{color:#08564e;font-weight:600}
+@media(max-height:700px),(max-width:980px){
+ #folio71 .fl-side{padding:12px}
+ #folio71 .fl-side p{margin:7px 0;line-height:1.48}
+ #folio71 .fl-hints{margin-top:9px}
+ #folio71 .fl-hints button{padding:6px 5px}
+ #folio71 .fl-delivery{padding-top:10px;margin-top:9px}
+}
+
+#folio71 #flQuiz{padding:14px 0;border-top:1px solid #cad6d0;margin-top:12px}
+#folio71 #flQuiz h3{font-size:16px;line-height:1.5;letter-spacing:0;margin:9px 0}
+#folio71 #flQuiz button{display:block;border:1px solid #adc7ba;background:#fafcf9;border-radius:5px;text-align:left;padding:11px 10px;width:100%;margin:7px 0;color:#113834;white-space:normal;height:auto;line-height:1.45}
+#folio71 #flQuiz button:hover{border-color:#125c4f}
+#folio71 #flQuiz .pass,#folio71 #flQuiz .fl-sum{background:#dbefe2;color:#165138;border-color:#326743}
+#folio71 #flQuiz .fl-sum{padding:11px}
+#folio71 #flQuiz .retry{background:#ffedcf;color:#7a3215;border-color:#d69367}
+#folio71 #flQuiz .fl-next{background:#115850;color:white;text-align:center}
+
+#folio71.fl-class{font:14px/1.5 'Segoe UI','Microsoft YaHei UI',sans-serif}
+#folio71.fl-class *{box-sizing:border-box}
+#folio71.fl-class header,#folio71.fl-class header>div{display:flex;align-items:center;gap:7px}
+#folio71.fl-class header{position:static;justify-content:space-between;padding:11px 22px;min-height:60px;background:#153d3d;color:white;height:auto}
+#folio71.fl-class header b{font-size:18px}
+#folio71.fl-class header span{color:#d7e8e5;margin-left:8px;font-size:13px}
+#folio71.fl-class button{font:inherit;font-size:13px;font-weight:600;cursor:pointer;border-radius:6px}
+#folio71.fl-class header button,#folio71.fl-class .fl-tools button{padding:6px 10px;background:#ffffff0c;color:white;border:1px solid #ffffff44}
+#folio71.fl-class header button:hover,#folio71.fl-class .fl-tools button:hover{background:#ffffff20}
+#folio71.fl-class .fl-hints button:not([aria-pressed=true]){color:#085a4e;border:1px solid #b6cdc0;background:white}
+#folio71.fl-class .fl-hints button{border:1px solid #146958;text-align:left}
+#folio71.fl-class .fl-hints button:hover{border-color:#0d5751}

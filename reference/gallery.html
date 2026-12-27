@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flowline · 设计图集</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e4eae6;color:#163d3b;font:14px/1.5 "Segoe UI", "Microsoft YaHei UI",sans-serif;--deep:#103b37;--muted:#5c746c;--warm:#bd4925;display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh}
+button,a{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-decoration:none}button:focus-visible,a:focus-visible{outline:2px solid #da723a;outline-offset:-2px}
+header{display:flex;align-items:center;padding:0 24px;height:57px;color:#fff;background:var(--deep);gap:18px}
+header b{font-size:21px;letter-spacing:-.5px}header span{color:#b0d8cd;font-size:12px;letter-spacing:2.4px}header a,header button{padding:7px 11px;font-weight:500;font-size:13px}header section{margin-left:auto;display:flex;gap:6px}
+header a:hover,header button:hover{background:#ffffff19}
+main{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:0}
+aside{display:flex;flex-direction:column;background:#fcfcf9;min-height:0}
+#shelf{overflow:auto;scrollbar-width:thin;padding:18px 14px 6px 14px;flex:1}
+nav{font-weight:700;margin:11px 9px 7px;color:var(--muted);letter-spacing:.07em;font-size:12px}
+#shelf button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:7px 11px;border-radius:6px;font-size:13px;line-height:1.4;min-height:37px}
+#shelf button small{min-width:24px;font-weight:600;font-size:12px;color:#68837a;font-variant-numeric:tabular-nums}
+#shelf button:hover{background:#edf2ec}
+#shelf button[aria-pressed=true]{background:var(--deep);font-weight:600;color:white}
+#shelf button[aria-pressed=true] small{color:#8ee0c9}
+aside footer{font-size:12px;color:var(--muted);padding:16px 22px;border-top:1px solid #e0e7df}
+aside footer b{display:block;color:var(--warm);margin-bottom:5px}
+#content{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0;min-height:0}
+#bar,#notes{display:flex;align-items:center;gap:8px;border-bottom:1px solid #d3ded6;background:#f5f8f5;padding:10px 20px}
+#bar h1{font-size:16px;letter-spacing:-.015em;flex:1;margin:0 9px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#bar button,.assets a{padding:6px 10px;border:1px solid #c7d9d0;background:#fff;line-height:1.35;border-radius:5px;font-size:13px;font-weight:600;white-space:nowrap}
+#bar button:hover,.assets a:hover{background:#d9efdf}
+#bar #pair.on,.assets a:first-child{color:white;background:#13675e;border-color:#13675e}
+#bar #pair[hidden]{display:none}#bar #pair:disabled{opacity:.55}#bar #menu{display:none}
+#count{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+#stage{display:flex;min-width:0;min-height:0;overflow:hidden;touch-action:none;background:radial-gradient(circle,#cedad5 .8px, transparent 1px);background-size:20px 20px}
+.art{flex:1;overflow:hidden;position:relative;margin:0;min-width:0}
+.art img{display:block;position:absolute;transform-origin:0 0;box-shadow:0 5px 20px #123b361c;cursor:zoom-in;user-select:none}
+#stage.big img{cursor:grab}#stage.drag img{cursor:grabbing}
+.art+.art{border-left:1px solid #b2c4bc}
+figcaption{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);background:#133c37dc;color:#fff;padding:3px 15px;font-size:12px;border-radius:22px;white-space:nowrap;cursor:pointer}figcaption.chosen{background:#126559;box-shadow:0 0 0 2px white}.art.chosen{background:#12655909}
+#notes{background:#fff;display:grid;grid-template-columns:minmax(220px,1fr) minmax(280px,41%);padding:15px 25px;gap:14px;align-items:center}
+#notes b{font-size:16px;color:var(--deep)}#notes p{font-size:13px;color:#4a625e;margin:5px 0}
+.assets{display:flex;gap:5px;justify-content:flex-end;flex-wrap:wrap}
+.assets a{font-size:12px;padding:6px 9px;text-align:center}
+#tip{font-size:12px;color:var(--muted);text-align:right;margin-top:8px}
+@media(max-width:1120px){main{grid-template-columns:228px minmax(0,1fr)}#bar,#notes{padding:10px 12px}#bar{gap:5px}#bar button{padding:6px 9px}header span{display:none}}
+@media(max-height:730px){aside footer,#tip{display:none}header{height:45px}#notes{padding:8px 14px}#notes b{font-size:14px}#notes p{font-size:12px}}
+@media(max-width:900px){main{display:flex;position:relative}aside{display:none;position:absolute;width:262px;top:0;bottom:0;z-index:3;box-shadow:8px 0 18px #123b3628}body.open aside{display:flex}#content{flex:1}#bar #menu{display:block}header{padding:0 11px;gap:5px}header a,header button{padding:5px}#bar h1{font-size:14px;margin-left:2px}}
+@media(max-width:660px){header b{font-size:17px}header section{gap:2px}header a,header button{font-size:12px}#bar{display:flex;flex-wrap:wrap;padding:6px 8px}#bar h1{min-width:55%;order:-1;flex:1 0 100%}#bar button{font-size:12px;padding:6px 8px}#bar #count{margin-right:auto}#notes{display:block}#notes b{font-size:14px}#notes p{font-size:12px}#tip{display:none}.assets{justify-content:flex-start;margin-top:8px}.assets a{padding:5px 8px}figcaption{font-size:10px;padding:2px 6px}}
+</style>
+<header><b>Flowline</b><span>LANDSCAPE  /  HYDROLOGY</span><section><a id="book" href="Flowline/Guide.pdf" target="_blank"></a><a id="help" href="Flowline/Guide.html" target="_blank"></a><button id="locale"></button></section></header>
+<main>
+<aside><div id="shelf"></div><footer id="scope"></footer></aside>
+<div id="content">
+<div id="bar"><button id="menu">☰</button><button id="prev">←</button><span id="count"></span><button id="next">→</button><h1 id="name"></h1><button id="pair"></button><button id="out">−</button><button id="fit"></button><button id="more">＋</button></div>
+<section id="stage"></section>
+<div id="notes"><div><b id="caption"></b><p id="desc"></p></div><div><div class="assets"></div><div id="tip"></div></div></div>
+</div></main>
+<script>
+const q=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
+let en=false,num=0,zoom=1,dx=0,dy=0,down=null,pair=innerWidth>990,selectedSide=null;
+const t=s=>s.split('|')[+en]||s.split('|')[0];
+const data=/*ITEMS*/;
+const stage=q('#stage');
+function label(sel,v){q(sel).textContent=t(v)}
+function menu(){
+ document.documentElement.lang=en?'en':'zh-CN';
+ label('#book','手册 PDF|Guide PDF');label('#help','检索帮助|Search help');label('#locale','English|简体中文');
+ label('#tip','滚轮放大 · 拖动平移 · 双击复位 · 方向键翻页|Wheel to zoom · Drag to pan · Double-click to fit · Arrow keys to browse');
+ q('#scope').innerHTML='<b>'+t('如何重算这些方案|Replay these studies')+'</b>'+t('启动 Flowline.exe，点左上角标志，选择「成套练习」。示例采用虚构场地。|In Flowline.exe select the logo → Study files. The site is fictional.');
+ let group='';q('#shelf').replaceChildren();
+ data.forEach((a,i)=>{
+  if(group!==a.g){group=a.g;const n=document.createElement('nav');n.textContent=t(group);q('#shelf').append(n)}
+  const b=document.createElement('button');b.innerHTML='<small>'+a.id+'</small>'+t(a.name);
+  b.onclick=()=>show(i);q('#shelf').append(b)
+ });
+ q('#prev').title=t('上一张|Previous');q('#next').title=t('下一张|Next');q('#menu').title=t('图纸目录|Sheet index')
+}
+function layout(){
+ const z=zoom,items=all('.art');
+ const fig=items[0];if(!fig)return;
+ const pad=innerWidth<650?8:17;
+ 
+ for(const f of items){
+   const pic=f.querySelector('img'),bw=f.clientWidth,bh=f.clientHeight,h=bh-pad*2-(items.length>1?25:0),w=bw-pad*2;
+   if(!pic.naturalWidth)continue;
+   const sc=Math.min(w/pic.naturalWidth,h/pic.naturalHeight)*z;
+   const ww=pic.naturalWidth*sc,hh=pic.naturalHeight*sc;
+   const maxX=Math.max(0,ww*.5-w*.12),maxY=Math.max(0,hh*.5-h*.12);dx=Math.max(-maxX,Math.min(dx,maxX));dy=Math.max(-maxY,Math.min(dy,maxY));
+   if(z===1){dx=0;dy=0}
+   pic.style.width=ww+'px';pic.style.height=hh+'px';pic.style.left=((bw-ww)*.5+dx)+'px';pic.style.top=((bh-hh)*.5+dy-(items.length>1?12:0))+'px';
+ }
+ stage.classList.toggle('big',zoom>1);label('#fit',zoom===1?'适合|Fit':Math.round(zoom*100)+'%')
+}
+function fit(){zoom=1;dx=dy=0;layout()}
+function magnify(factor,event){
+ const z=zoom;zoom=Math.max(1,Math.min(9,z*factor));
+ const f=event?.target.closest('.art'),r=f?.getBoundingClientRect();
+ const x=r?event.clientX-r.left-r.width/2:0,y=r?event.clientY-r.top-r.height/2:0;
+ dx=x-(x-dx)*zoom/z;dy=y-(y-dy)*zoom/z;layout()
+}
+function show(index){
+ num=(index+data.length)%data.length;const a=data[num];
+ document.body.classList.remove('open');
+ all('#shelf button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===num)));
+ q('#shelf [aria-pressed=true]').scrollIntoView({block:'nearest'});
+ label('#count',String(num+1).padStart(2,'0')+' / '+data.length);label('#name',a.name);
+ const both=pair&&a.pair!=null;
+ q('#pair').hidden=a.pair==null;q('#pair').classList.toggle('on',both);
+ label('#pair',both?'单图|Single':'并排|Compare');
+ stage.replaceChildren();
+ for(const b of both?[data[Math.min(num,a.pair)],data[Math.max(num,a.pair)]]:[a]){
+   const f=document.createElement('figure');f.className='art';const p=document.createElement('img');
+   p.draggable=false;p.alt=t(b.name);p.onload=layout;p.src=b.src;f.append(p);
+   if(both){const c=document.createElement('figcaption');c.textContent=(b===a?'●　':'')+t(b.mark);c.title=t('选择此方案的文档|Select files for this design');c.onpointerdown=e=>e.stopPropagation();c.onpointerup=e=>e.stopPropagation();c.onclick=()=>show(data.indexOf(b));f.append(c);if(b===a){f.classList.add('chosen');c.classList.add('chosen')}}
+   stage.append(f)
+ }
+ fit();label('#caption',a.caption);label('#desc',a.desc);
+ const box=q('.assets');box.replaceChildren();
+ for(const [k,v] of a.files){const ln=document.createElement('a');ln.textContent=t(k);ln.href=v;ln.target='_blank';if(!v.endsWith('.pdf')&&!v.split('#')[0].endsWith('.html'))ln.download=v.split('/').pop();box.append(ln)}
+}
+q('#locale').onclick=()=>{en=!en;menu();show(num)};
+q('#pair').onclick=()=>{pair=!pair;show(num)};
+q('#prev').onclick=()=>show(num-1);q('#next').onclick=()=>show(num+1);q('#fit').onclick=fit;
+q('#out').onclick=()=>magnify(1/1.4);q('#more').onclick=()=>magnify(1.4);
+q('#menu').onclick=()=>document.body.classList.toggle('open');
+stage.onwheel=e=>{e.preventDefault();magnify(e.deltaY<0?1.16:1/1.16,e)};
+stage.ondblclick=fit;
+stage.onpointerdown=e=>{document.body.classList.remove('open');down=[e.clientX,e.clientY,dx,dy];stage.setPointerCapture(e.pointerId);stage.classList.add('drag')};
+stage.onpointermove=e=>{if(down&&zoom>1){dx=down[2]+e.clientX-down[0];dy=down[3]+e.clientY-down[1];layout()}};
+stage.onpointerup=e=>{if(down&&zoom===1&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<3)magnify(2,document.elementFromPoint(e.clientX,e.clientY)?{target:document.elementFromPoint(e.clientX,e.clientY),clientX:e.clientX,clientY:e.clientY}:null);down=null;stage.classList.remove('drag')};
+stage.onpointercancel=()=>{down=null};
+document.onkeydown=e=>{if(e.key==='Escape'){document.body.classList.remove('open');fit()}if(e.key==='ArrowRight')show(num+1);if(e.key==='ArrowLeft')show(num-1)};
+onresize=layout;menu();show(num);
+</script></html>

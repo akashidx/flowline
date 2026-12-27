@@ -1,0 +1,56 @@
+{
+  "provider": "NOAA CPC via NOAA PSL, Boulder, Colorado, USA • https://psl.noaa.gov/",
+  "kind": "grid",
+  "count": 9110,
+  "complete": 9110,
+  "tempInversions": 0,
+  "year": 2025,
+  "fields": {
+    "precip": {
+      "url": "https://downloads.psl.noaa.gov/Datasets/cpc_global_precip/precip.2025.nc",
+      "sha256": "824a05ca4ec98bb015c085782215b34db555f40d19b9a9936556cbe8f7166a6b",
+      "bytes": 66159233,
+      "date": "2026-12-26",
+      "units": "mm",
+      "long_name": "Daily total of precipitation",
+      "valid": 3325150,
+      "first": "2025-01-01 00:00:00",
+      "last": "2025-12-31 00:00:00",
+      "minimum": 0.0,
+      "maximum": 487.5131530761719
+    },
+    "tmax": {
+      "url": "https://downloads.psl.noaa.gov/Datasets/cpc_global_temp/tmax.2025.nc",
+      "sha256": "c5c1cb2014fd89a0ed2963c085ff9bcafb559762779f556368f763f43e99c7ba",
+      "bytes": 80677792,
+      "date": "2026-12-26",
+      "units": "degC",
+      "long_name": "Daily Maximum Temperature",
+      "valid": 3167102,
+      "first": "2025-01-01 00:00:00",
+      "last": "2025-12-31 00:00:00",
+      "minimum": -35.77324676513672,
+      "maximum": 48.0015754699707
+    },
+    "tmin": {
+      "url": "https://downloads.psl.noaa.gov/Datasets/cpc_global_temp/tmin.2025.nc",
+      "sha256": "0e506c280fc47f29a1103b4bc53848c2c3c49eef8ac9d698ad6421219e1f0580",
+      "bytes": 82161669,
+      "date": "2026-12-26",
+      "units": "degC",
+      "long_name": "Daily Minimum Temperature",
+      "valid": 3167105,
+      "first": "2025-01-01 00:00:00",
+      "last": "2025-12-31 00:00:00",
+      "minimum": -51.50712585449219,
+      "maximum": 37.20722579956055
+    }
+  },
+  "extent": [
+    72,
+    3,
+    137,
+    55
+  ],
+  "step": 0.5
+}

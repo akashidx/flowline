@@ -21,3 +21,4 @@ orig/
 verification.json
 .DS_Store
 Thumbs.db
+app/flowline.settings.json

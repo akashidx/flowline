@@ -1,0 +1,14 @@
+.hx-ranges{padding:10px 18px}
+.hx-ranges div{display:grid;gap:6px;grid-template-columns:repeat(4,1fr);margin-top:12px}
+#wxnear .hx-ranges button{font-size:12px;white-space:nowrap;justify-content:center;padding:7px 2px;border:1px solid #d7e6e5;border-radius:5px}
+.wx .hx-help{line-height:1.65;color:#5d7a84;padding:4px 16px;font-size:12px}
+.hx-head,.hx-actions,.hx-form{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hx-form{margin:15px 0 4px;align-items:flex-end}.hx-form label{font-size:12px;display:block;color:#4a6e71}
+.hx-form input{font-size:13px;margin:7px 0 0;min-height:34px;padding:6px;min-width:180px;color:#173c4c}
+.hx-form .sbtn{font-size:12px;min-height:34px;padding:6px 11px;color:#135950}
+.hx-actions{justify-content:flex-end;margin-top:10px}
+#hxtot b{font-size:15px;color:#0c5c5f}
+.wxsheet .hx-chart svg{max-height:263px}
+#hxwindows span{white-space:nowrap}#hxwindows button{flex-wrap:wrap}
+@media(max-width:1200px){.hx-form{gap:7px}.hx-form input{min-width:150px;font-size:12px}.wxmetrics b{font-size:17px}.wxtype{gap:3px}.wxtype button{font-size:12px}}
+

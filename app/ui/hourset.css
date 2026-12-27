@@ -1,0 +1,26 @@
+:is(#dialog,#hsCheck).hs-dialog{display:flex;flex-direction:column;max-height:min(93vh,876px);width:min(886px,95vw);padding:21px 24px 15px;background:#fff;color:#133d3b;max-width:96vw}
+:is(#dialog,#hsCheck).hs-dialog:not([open]){display:none}
+.hs-dialog h2{font-size:20px;margin:0 0 14px}.hs-body{overflow:auto;overscroll-behavior:contain;padding:0 8px 0 1px}
+.hs-controls,.hs-head,.hs-row,.hs-controls label{display:flex;align-items:center;gap:12px}
+.hs-controls{gap:24px;font-size:13px}.hs-controls select{padding:6px 12px;border-radius:5px;border:1px solid #b6c8c3;background:#f9fbfa;cursor:pointer}
+#hsPicked{margin-left:auto;color:#00685a}.hs-head{background:#183f43;color:#fff;padding:11px 13px;font-size:13px;flex-wrap:wrap}
+.hs-head strong{margin-left:auto;font-size:12px;color:#b8e7d4}
+.hs-row{min-height:60px;padding:8px 14px;border-bottom:1px solid #d0dedb;font-size:13px;color:#153c3e}
+.hs-row:has(input){cursor:pointer}.hs-row:has(input:checked){background:#eef7f2}.hs-row:hover:has(input:enabled){background:#e5f2ed}
+.hs-row input{width:17px;height:17px;flex:none;accent-color:#077b6b}.hs-row small{color:#506c72;font-size:12px;display:block;margin-top:4px;font-variant-numeric:tabular-nums}
+.hs-row svg{flex:auto;width:auto;max-width:275px;min-width:144px;height:41px}.hs-mm{margin-left:auto;text-align:right;min-width:162px}
+.hs-idx{color:#45867d;font-size:12px}.hs-time{min-width:203px;font-variant-numeric:tabular-nums}
+.hs-dialog :is(.hs-tip,.hs-intro,#hsError){font-size:13px;line-height:1.6;margin:10px 0;color:#435e64}
+.hs-dialog #hsError{background:#ffefe5;color:#89351b;padding:9px 12px}
+.hs-dialog .actions{margin-top:7px}.hs-dialog .actions #hsOne{margin-right:auto}.ss-results aside .hs-dates{background:#e3f1e8;padding:10px;color:#124d4d}
+@media(max-height:740px){:is(#dialog,#hsCheck).hs-dialog{padding:14px 18px 10px}.hs-dialog h2{margin-bottom:8px}.hs-row{min-height:54px;padding-top:5px;padding-bottom:5px}}
+
+.hs-check .actions{display:flex;gap:8px;align-items:center}
+#hsParts{background:white;border:1px solid #d6e5dd;border-radius:7px;padding:15px 17px;margin-top:17px}
+#hsParts header,#hsParts>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#hsParts header{color:#205245;font-size:14px}
+#hsParts header span{color:#516966;font-size:12px}
+#hsParts>div{background:#ecf5f0;margin-top:10px;padding:12px}
+#hsParts>div span{font-size:12px;color:#456761;flex:1;min-width:0;overflow-wrap:anywhere}
+#hsParts>div b{display:block;font-size:15px;color:#07534a;margin-top:5px}
+#hsParts p{font-size:13px;color:#43655e;margin:11px 0 0}

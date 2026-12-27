@@ -1,0 +1,63 @@
+/* Compact search charts. Only styles descendants of the mounted widget. */
+.cc54,.cc54 *{box-sizing:border-box}
+.cc54{height:100%;width:100%;min-width:0;min-height:0;display:flex;flex-direction:column;gap:3px;position:relative;overflow:hidden;border-radius:7px;border:1px solid #d5e5df;padding:6px 9px;background:#fff;color:#153f3b;font:12px/1.25 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;container-type:inline-size}
+.cc54 .cc54-bar,.cc54 .cc54-key,.cc54 .cc54-tabs,.cc54 .cc54-row,.cc54 .cc54-leg,.cc54 .cc54-time,.cc54 .cc54-other{display:flex;align-items:center;gap:6px;white-space:nowrap;min-width:0}
+.cc54 .cc54-bar,.cc54 .cc54-row{justify-content:space-between}
+.cc54 .cc54-tabs{padding:2px;gap:1px;border-radius:6px;background:#e8f1ed}
+.cc54 button{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 8px;box-shadow:none;letter-spacing:normal;border:1px solid transparent;border-radius:4px;color:#27574e;background:transparent;font:600 12px/1 "Segoe UI","Microsoft YaHei",sans-serif;height:23px;min-height:0;min-width:0;width:auto;margin:0;cursor:pointer;text-transform:none}
+.cc54 button:hover{background:#e7f3ef;color:#07594e}
+.cc54 button:disabled{opacity:.45;cursor:default}
+.cc54 .cc54-tabs button[aria-pressed="true"]{color:#fff;background:#11675c}
+.cc54 .cc54-tabs button[aria-pressed="false"]:hover{background:#d4e7df}
+.cc54 .cc54-key{gap:4px}
+.cc54 .cc54-key button{color:var(--cc54-c);background:white;border:1px solid #dce6e2;padding:0 7px}
+.cc54 .cc54-key button::before{content:'';width:7px;height:7px;background:var(--cc54-c);border-radius:50%}
+.cc54 .cc54-key button:hover,.cc54 .cc54-key button[aria-pressed="true"]{border-color:var(--cc54-c);background:var(--cc54-bg)}
+.cc54 .cc54-gap{flex:1}
+.cc54 .cc54-ref{color:#526977;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.cc54 .cc54-ref.cc54-line::before{content:'';width:16px;border-top:2px dashed #758999}
+.cc54 .cc54-size{display:inline-flex;align-items:center;gap:4px;color:#526d66;font-size:11px;white-space:nowrap;margin-right:5px}
+.cc54 .cc54-size::before{content:'';width:20px;height:13px;background:radial-gradient(circle at 3px 8px,#5a887e 2.4px,transparent 3px),radial-gradient(circle at 13px 6px,#5a887e 5px,transparent 5.5px)}
+.cc54 .cc54-body{position:relative;flex:1 1 0;min-height:0;min-width:0}
+.cc54 .cc54-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;margin:0;touch-action:none;cursor:crosshair;border-radius:3px}
+.cc54 .cc54-hint{color:#607a73;white-space:nowrap;font-size:11px}
+.cc54 .cc54-read{border-top:1px solid #deebe6;padding-top:3px;display:flex;flex-direction:column;gap:2px}
+.cc54 .cc54-row{min-height:18px;font-size:12px}
+.cc54 .cc54-row span{white-space:nowrap}
+.cc54 .cc54-val{color:#143f39;font-size:13px;font-weight:650}
+.cc54 .cc54-sub{color:#526d66;font-size:11px}
+.cc54 .cc54-time{gap:3px}
+.cc54 .cc54-time button,.cc54 .cc54-other button{height:20px;font-size:11px;padding:0 6px;border-color:#dbe8e2}
+.cc54 .cc54-time input{box-shadow:none;border:1px solid #cbded6;outline-offset:0;margin:0;padding:0 4px;border-radius:4px;background:#f7fbf9;color:#184b43;width:5.4ch;min-width:0;max-width:none;height:20px;min-height:0;font:600 11px/1.1 "Segoe UI",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.cc54 .cc54-arr{font:14px/1 "Segoe UI",sans-serif!important;padding:0 6px!important}
+.cc54 .cc54-leg{gap:9px}
+.cc54 .cc54-leg span{display:inline-flex;align-items:center;gap:4px}
+.cc54 .cc54-leg i{width:9px;height:9px;background:#ccdadb;border:1.4px solid #82979c;border-radius:50%}
+.cc54 .cc54-leg i.cc54-front{background:#fff;border-color:#137768}
+.cc54 .cc54-leg i.cc54-best{background:#087d70;border-color:#087d70}
+.cc54 .cc54-missing{color:#98541c}
+.cc54 .cc54-blank{position:absolute;inset:0;display:grid;place-content:center;color:#57756c;text-align:center;font-size:13px;white-space:normal}
+.cc54 [hidden]{display:none!important}
+.cc54 :focus-visible{outline:2px solid #23998c;outline-offset:1px}
+.cc54.cc54-tight{padding:4px 6px;gap:2px}
+.cc54.cc54-tight .cc54-read{gap:1px;padding-top:2px}
+@container (max-width:630px){
+ .cc54 .cc54-wide{display:none}
+ .cc54 .cc54-hint,.cc54 .cc54-row{font-size:11px}
+ .cc54 .cc54-val{font-size:12px}
+ .cc54 .cc54-bar,.cc54 .cc54-row,.cc54 .cc54-leg{gap:4px}
+ .cc54 .cc54-key button{padding:0 5px}
+}
+@container (max-width:495px){
+ .cc54 .cc54-mid{display:none}
+ .cc54 button{padding:0 6px;font-size:11px}
+ .cc54 .cc54-key{gap:3px}
+ .cc54 .cc54-key button{padding:0 4px}
+ .cc54 .cc54-val{font-size:11.5px}
+ .cc54 .cc54-time button,.cc54 .cc54-other button{padding:0 4px}
+}
+@container (max-width:380px){
+ .cc54 .cc54-small{display:none}
+ .cc54 .cc54-row{font-size:10px}
+ .cc54 .cc54-val{font-size:11px}
+}

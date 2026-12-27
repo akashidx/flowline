@@ -1,0 +1,132 @@
+{
+  "BlenderSite.inp": {
+    "bytes": 105496,
+    "sha256": "7dd4a5206f979c4a012f0a6e2c24fc2662a701373146523f90537ce800ae31a2",
+    "report": "5d6b61778bd5451437b3ab8bfe65e50ee04379c617edf0fb787f468895032364",
+    "periods": 360,
+    "subcatchments": 4,
+    "continuity": [
+      "-0.015",
+      "0.000"
+    ],
+    "input_sha256": "5399e1c19998bfb05250dfac5207b38ffeaaf897de429f7bd4b360cc402d6ae1",
+    "original_sha256": "7dd4a5206f979c4a012f0a6e2c24fc2662a701373146523f90537ce800ae31a2",
+    "original_report": "5d6b61778bd5451437b3ab8bfe65e50ee04379c617edf0fb787f468895032364",
+    "identical": true,
+    "report_matches": true
+  },
+  "Brookside.inp": {
+    "bytes": 46015,
+    "sha256": "8a49baecbd5b8dd5f12a54c255bd287cad36bfafbba89dea4926708c8b009753",
+    "report": "8f5c4862fd3d64d14841d793773faae846168807220c25303d160323b6f7d20e",
+    "periods": 47,
+    "subcatchments": 12,
+    "continuity": [
+      "-0.011",
+      "-0.017"
+    ],
+    "input_sha256": "050570f0edc49095d293e6b8cd929657cbb3f23ab976efac6cf40f0205296ee2",
+    "original_sha256": "8a49baecbd5b8dd5f12a54c255bd287cad36bfafbba89dea4926708c8b009753",
+    "original_report": "8f5c4862fd3d64d14841d793773faae846168807220c25303d160323b6f7d20e",
+    "identical": true,
+    "report_matches": true
+  },
+  "Drawn.inp": {
+    "bytes": 8234,
+    "sha256": "1b7251e294663b51f79333140b7235ffb125c2f0b4e0197f642d98cea31acbc1",
+    "report": "1155895118a2cf8a72416d1066e204747b869091f9740c2a86c1f7682dc52f8d",
+    "periods": 47,
+    "subcatchments": 1,
+    "continuity": [
+      "-0.014",
+      "-0.090"
+    ],
+    "input_sha256": "0f6146b646e038b459f0cebcde652a6d887fb677098d3c717fc77e385f2b007f",
+    "original_sha256": "1b7251e294663b51f79333140b7235ffb125c2f0b4e0197f642d98cea31acbc1",
+    "original_report": "1155895118a2cf8a72416d1066e204747b869091f9740c2a86c1f7682dc52f8d",
+    "identical": true,
+    "report_matches": true
+  },
+  "LID-Metric.inp": {
+    "bytes": 16719,
+    "sha256": "cbf17a2b3c0758917440f6c83c9d433b2be08fb8e61852cf3a3f6d11d7db2b59",
+    "report": "47fae403db1324286cfa4629e1142db354d8f9bc2dfd9235ed11b6b0b44bd9e2",
+    "periods": 47,
+    "subcatchments": 8,
+    "continuity": [
+      "0.000",
+      "0.000"
+    ],
+    "input_sha256": "35465028f84321110890dab5236b9140eda5a94659775a859844a52f6cd7ee92",
+    "original_sha256": "cbf17a2b3c0758917440f6c83c9d433b2be08fb8e61852cf3a3f6d11d7db2b59",
+    "original_report": "47fae403db1324286cfa4629e1142db354d8f9bc2dfd9235ed11b6b0b44bd9e2",
+    "identical": true,
+    "report_matches": true
+  },
+  "LID-US.inp": {
+    "bytes": 16719,
+    "sha256": "646336ee1c6bd8863296a9bda9bbbfe663bf6e4b673685705459a823aa582e12",
+    "report": "7970154a16a649c5a3154493d19e84b3082afc85bcb857c3403ba13bce1fccf8",
+    "periods": 47,
+    "subcatchments": 8,
+    "continuity": [
+      "0.000",
+      "0.000"
+    ],
+    "input_sha256": "6cfbaaa3af49a82d441a84062ade5550aa871893e142eb64a6fe6f03ddd9ec97",
+    "original_sha256": "646336ee1c6bd8863296a9bda9bbbfe663bf6e4b673685705459a823aa582e12",
+    "original_report": "7970154a16a649c5a3154493d19e84b3082afc85bcb857c3403ba13bce1fccf8",
+    "identical": true,
+    "report_matches": true
+  },
+  "LinkedSite.inp": {
+    "bytes": 52071,
+    "sha256": "fc7e013af221230cad30496adc4d774a514aff5dbc1453ce59d546b5e02b7584",
+    "report": "de97cf7bf762f4c7133412ed03722516c907606cf2f552542f694cafcbf9cfc6",
+    "periods": 47,
+    "subcatchments": 16,
+    "continuity": [
+      "-0.011",
+      "-0.014"
+    ],
+    "input_sha256": "5a94f7ccb3e6830d593851f53b902dbc333233ac77a943ee8ba4c0892901e477",
+    "original_sha256": "fc7e013af221230cad30496adc4d774a514aff5dbc1453ce59d546b5e02b7584",
+    "original_report": "de97cf7bf762f4c7133412ed03722516c907606cf2f552542f694cafcbf9cfc6",
+    "identical": true,
+    "report_matches": true
+  },
+  "RainGarden.inp": {
+    "bytes": 46015,
+    "sha256": "ecbe6ddd4e13dff50d0704d6f24a2a21494f8e322c8efabf208836dd5d932ca4",
+    "report": "58ec301c1df7844156ca343678ab3f1c4a8c760edda272820de8ba7a91f23fe2",
+    "periods": 47,
+    "subcatchments": 12,
+    "continuity": [
+      "-0.010",
+      "-0.016"
+    ],
+    "input_sha256": "9b37645477d4115ba0f7297feeae667444a2a973afb5bbf5857b2e7f403b967b",
+    "original_sha256": "ecbe6ddd4e13dff50d0704d6f24a2a21494f8e322c8efabf208836dd5d932ca4",
+    "original_report": "58ec301c1df7844156ca343678ab3f1c4a8c760edda272820de8ba7a91f23fe2",
+    "identical": true,
+    "report_matches": true
+  },
+  "WaterQuality.inp": {
+    "bytes": 52618,
+    "sha256": "5b11cf40771d3b813766c96adddc5b6f5913f05798a2505333bb2d44740aeac3",
+    "report": "4d0865714f2df3f8119e0a027b81992e9ce71759c4106ba3ca884010268b5edd",
+    "periods": 47,
+    "subcatchments": 12,
+    "continuity": [
+      "-0.011",
+      "0.000",
+      "-0.017",
+      "-0.012"
+    ],
+    "input_sha256": "44bcb6aa08599418378330d2fb4757a6225fa04b83283a6d5be59518693e5256",
+    "original_sha256": "5b11cf40771d3b813766c96adddc5b6f5913f05798a2505333bb2d44740aeac3",
+    "original_report": "4d0865714f2df3f8119e0a027b81992e9ce71759c4106ba3ca884010268b5edd",
+    "identical": true,
+    "report_matches": true
+  }
+}

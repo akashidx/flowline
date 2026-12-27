@@ -1,0 +1,710 @@
+{
+  "errors": [],
+  "warnings": [
+    "DXF AC1009: unitless coordinates, model uses METERS"
+  ],
+  "checks": {
+    "csv": {
+      "rows": 71,
+      "tables": {
+        "01": 12,
+        "02": 12,
+        "03": 12,
+        "04": 12,
+        "05": 12,
+        "06": 11
+      },
+      "periods": 47
+    },
+    "source": {
+      "matched_input": "RainGarden.inp",
+      "input_fields": 36,
+      "out": "RainGarden.out",
+      "version": 51000,
+      "matched_peaks": 35,
+      "system_values": 188,
+      "timestamps": 47
+    },
+    "svg": {
+      "01-Catchments.svg": {
+        "text": 57,
+        "layers": 7,
+        "colors": 19
+      },
+      "02-Impervious.svg": {
+        "text": 59,
+        "layers": 7,
+        "colors": 18
+      },
+      "03-Slope.svg": {
+        "text": 57,
+        "layers": 7,
+        "colors": 19
+      },
+      "04-Runoff.svg": {
+        "text": 57,
+        "layers": 7,
+        "colors": 18
+      },
+      "05-Overflow.svg": {
+        "text": 54,
+        "layers": 7,
+        "colors": 13
+      },
+      "06-Fill.svg": {
+        "text": 56,
+        "layers": 7,
+        "colors": 19
+      },
+      "07-Hydrograph.svg": {
+        "text": 47,
+        "layers": 3,
+        "colors": 9
+      },
+      "08-Comparison.svg": {
+        "text": 66,
+        "layers": 6,
+        "colors": 15
+      },
+      "09-Landscape.svg": {
+        "text": 76,
+        "layers": 7,
+        "colors": 29
+      },
+      "12-RainGarden.svg": {
+        "text": 88,
+        "layers": 7,
+        "colors": 136
+      }
+    },
+    "Flowline-A3.pdf": {
+      "01-Catchments": {
+        "mm": [
+          420.0,
+          297.0
+        ],
+        "chars": 652,
+        "fonts": [
+          "/AAAAAA+MicrosoftYaHei-Bold-0",
+          "/AAAAAB+MicrosoftYaHei-Bold-0",
+          "/AAAAAA+MicrosoftYaHei-0",
+          "/AAAAAB+MicrosoftYaHei-0"
+        ],
+        "vector_ops": 2537,
+        "render_vs_png": {
+          "mad": 3.612076,
+          "max": 255
+        }
+      },
+      "02-Impervious": {
+        "mm": [
+          420.0,
+          297.0
+        ],
+        "chars": 633,
+        "fonts": [
+          "/AAAAAA+MicrosoftYaHei-Bold-0",
+          "/AAAAAB+MicrosoftYaHei-Bold-0",
+          "/AAAAAA+MicrosoftYaHei-0",
+          "/AAAAAB+MicrosoftYaHei-0"
+        ],
+        "vector_ops": 2403,
+        "render_vs_png": {
+          "mad": 3.418014,
+          "max": 255
+        }
+      },
+      "03-Slope": {
+        "mm": [
+          420.0,
+          297.0
+        ],
+        "chars": 622,
+        "fonts": [
+          "/AAAAAA+MicrosoftYaHei-Bold-0",
+          "/AAAAAB+MicrosoftYaHei-Bold-0",
+          "/AAAAAA+MicrosoftYaHei-0",
+          "/AAAAAB+MicrosoftYaHei-0"
+        ],
+        "vector_ops": 2537,
+        "render_vs_png": {
+          "mad": 3.447111,
+          "max": 255
+        }
+      },
+      "04-Runoff": {
+        "mm": [
+          420.0,
+          297.0
+        ],
+        "chars": 709,
+        "fonts": [
+          "/AAAAAA+MicrosoftYaHei-Bold-0",
+          "/AAAAAB+MicrosoftYaHei-Bold-0",
+          "/AAAAAA+MicrosoftYaHei-0",
+          "/AAAAAB+MicrosoftYaHei-0"
+        ],
+        "vector_ops": 2395,
+        "render_vs_png": {
+          "mad": 3.794626,
+          "max": 255
+        }
+      },
+      "05-Overflow": {
+        "mm": [
+          420.0,
+          297.0
+        ],
+        "chars": 582,
+        "fonts": [
+          "/AAAAAA+MicrosoftYaHei-Bold-0",
+          "/AAAAAB+MicrosoftYaHei-Bold-0",
+          "/AAAAAA+MicrosoftYaHei-0",
+          "/AAAAAB+MicrosoftYaHei-0"
+        ],
+        "vector_ops": 2388,
+        "render_vs_png": {
+          "mad": 2.881241,
+          "max": 255
+        }
+      },
+      "06-Fill": {
+        "mm": [
+          420.0,
+          297.0
+        ],
+        "chars": 674,
+        "fonts": [
+          "/AAAAAA+MicrosoftYaHei-Bold-0",
+          "/AAAAAB+MicrosoftYaHei-Bold-0",
+          "/AAAAAA+MicrosoftYaHei-0",
+          "/AAAAAB+MicrosoftYaHei-0"
+        ],
+        "vector_ops": 2405,
+        "render_vs_png": {
+          "mad": 3.258314,
+          "max": 255
+        }
+      },
+      "07-Hydrograph": {
+        "mm": [
+          420.0,
+          297.0
+        ],
+        "chars": 676,
+        "fonts": [
+          "/AAAAAA+MicrosoftYaHei-Bold-0",
+          "/AAAAAB+MicrosoftYaHei-Bold-0",
+          "/AAAAAA+MicrosoftYaHei-0",
+          "/AAAAAB+MicrosoftYaHei-0"
+        ],
+        "vector_ops": 178,
+        "render_vs_png": {
+          "mad": 3.249723,
+          "max": 255
+        }
+      },
+      "08-Comparison": {
+        "mm": [
+          420.0,
+          297.0
+        ],
+        "chars": 830,
+        "fonts": [
+          "/AAAAAA+MicrosoftYaHei-Bold-0",
+          "/AAAAAB+MicrosoftYaHei-Bold-0",
+          "/AAAAAA+MicrosoftYaHei-0",
+          "/AAAAAB+MicrosoftYaHei-0"
+        ],
+        "vector_ops": 248,
+        "render_vs_png": {
+          "mad": 3.759307,
+          "max": 255
+        }
+      },
+      "09-Landscape": {
+        "mm": [
+          420.0,
+          297.0
+        ],
+        "chars": 881,
+        "fonts": [
+          "/AAAAAA+MicrosoftYaHei-Bold-0",
+          "/AAAAAB+MicrosoftYaHei-Bold-0",
+          "/AAAAAA+MicrosoftYaHei-0",
+          "/AAAAAB+MicrosoftYaHei-0"
+        ],
+        "vector_ops": 26168,
+        "render_vs_png": {
+          "mad": 4.350883,
+          "max": 251
+        }
+      },
+      "12-RainGarden": {
+        "mm": [
+          420.0,
+          297.0
+        ],
+        "chars": 843,
+        "fonts": [
+          "/AAAAAA+MicrosoftYaHei-Bold-0",
+          "/AAAAAB+MicrosoftYaHei-Bold-0",
+          "/AAAAAA+MicrosoftYaHei-0",
+          "/AAAAAB+MicrosoftYaHei-0"
+        ],
+        "vector_ops": 20287,
+        "render_vs_png": {
+          "mad": 4.472693,
+          "max": 251
+        }
+      }
+    },
+    "images": {
+      "01-Catchments": {
+        "png": {
+          "px": [
+            2480,
+            1754
+          ],
+          "dpi": 150.01239999999999
+        },
+        "psd": {
+          "name": "01-Catchments.psd",
+          "text_groups": {
+            "07 Type": 44
+          },
+          "text_layers": 44,
+          "svg_labels_checked": 44,
+          "pixel_layers": 6,
+          "px": [
+            2480,
+            1754
+          ],
+          "dpi": 150.0,
+          "layers": [
+            "01 Paper",
+            "02 Grid",
+            "03 Catchments",
+            "04 Network",
+            "05 Map labels",
+            "06 Charts",
+            "07 Type"
+          ],
+          "mode": "native",
+          "recomposed": {
+            "mad": 0.0,
+            "max": 0,
+            "pixels": 0
+          }
+        },
+        "png_vs_psd": {
+          "mad": 0.00750052,
+          "max": 2,
+          "pixels": 49605
+        }
+      },
+      "02-Impervious": {
+        "png": {
+          "px": [
+            2480,
+            1754
+          ],
+          "dpi": 150.01239999999999
+        },
+        "psd": {
+          "name": "02-Impervious.psd",
+          "text_groups": {
+            "07 Type": 44
+          },
+          "text_layers": 44,
+          "svg_labels_checked": 44,
+          "pixel_layers": 6,
+          "px": [
+            2480,
+            1754
+          ],
+          "dpi": 150.0,
+          "layers": [
+            "01 Paper",
+            "02 Grid",
+            "03 Catchments",
+            "04 Network",
+            "05 Map labels",
+            "06 Charts",
+            "07 Type"
+          ],
+          "mode": "native",
+          "recomposed": {
+            "mad": 0.0,
+            "max": 0,
+            "pixels": 0
+          }
+        },
+        "png_vs_psd": {
+          "mad": 0.00772788,
+          "max": 2,
+          "pixels": 50841
+        }
+      },
+      "03-Slope": {
+        "png": {
+          "px": [
+            2480,
+            1754
+          ],
+          "dpi": 150.01239999999999
+        },
+        "psd": {
+          "name": "03-Slope.psd",
+          "text_groups": {
+            "07 Type": 44
+          },
+          "text_layers": 44,
+          "svg_labels_checked": 44,
+          "pixel_layers": 6,
+          "px": [
+            2480,
+            1754
+          ],
+          "dpi": 150.0,
+          "layers": [
+            "01 Paper",
+            "02 Grid",
+            "03 Catchments",
+            "04 Network",
+            "05 Map labels",
+            "06 Charts",
+            "07 Type"
+          ],
+          "mode": "native",
+          "recomposed": {
+            "mad": 0.0,
+            "max": 0,
+            "pixels": 0
+          }
+        },
+        "png_vs_psd": {
+          "mad": 0.00760137,
+          "max": 2,
+          "pixels": 49998
+        }
+      },
+      "04-Runoff": {
+        "png": {
+          "px": [
+            2480,
+            1754
+          ],
+          "dpi": 150.01239999999999
+        },
+        "psd": {
+          "name": "04-Runoff.psd",
+          "text_groups": {
+            "07 Type": 44
+          },
+          "text_layers": 44,
+          "svg_labels_checked": 44,
+          "pixel_layers": 6,
+          "px": [
+            2480,
+            1754
+          ],
+          "dpi": 150.0,
+          "layers": [
+            "01 Paper",
+            "02 Grid",
+            "03 Catchments",
+            "04 Network",
+            "05 Map labels",
+            "06 Charts",
+            "07 Type"
+          ],
+          "mode": "native",
+          "recomposed": {
+            "mad": 0.0,
+            "max": 0,
+            "pixels": 0
+          }
+        },
+        "png_vs_psd": {
+          "mad": 0.00751163,
+          "max": 2,
+          "pixels": 49661
+        }
+      },
+      "05-Overflow": {
+        "png": {
+          "px": [
+            2480,
+            1754
+          ],
+          "dpi": 150.01239999999999
+        },
+        "psd": {
+          "name": "05-Overflow.psd",
+          "text_groups": {
+            "07 Type": 42
+          },
+          "text_layers": 42,
+          "svg_labels_checked": 42,
+          "pixel_layers": 6,
+          "px": [
+            2480,
+            1754
+          ],
+          "dpi": 150.0,
+          "layers": [
+            "01 Paper",
+            "02 Grid",
+            "03 Catchments",
+            "04 Network",
+            "05 Map labels",
+            "06 Charts",
+            "07 Type"
+          ],
+          "mode": "native",
+          "recomposed": {
+            "mad": 0.0,
+            "max": 0,
+            "pixels": 0
+          }
+        },
+        "png_vs_psd": {
+          "mad": 0.00687905,
+          "max": 3,
+          "pixels": 45398
+        }
+      },
+      "06-Fill": {
+        "png": {
+          "px": [
+            2480,
+            1754
+          ],
+          "dpi": 150.01239999999999
+        },
+        "psd": {
+          "name": "06-Fill.psd",
+          "text_groups": {
+            "07 Type": 44
+          },
+          "text_layers": 44,
+          "svg_labels_checked": 44,
+          "pixel_layers": 6,
+          "px": [
+            2480,
+            1754
+          ],
+          "dpi": 150.0,
+          "layers": [
+            "01 Paper",
+            "02 Grid",
+            "03 Catchments",
+            "04 Network",
+            "05 Map labels",
+            "06 Charts",
+            "07 Type"
+          ],
+          "mode": "native",
+          "recomposed": {
+            "mad": 0.0,
+            "max": 0,
+            "pixels": 0
+          }
+        },
+        "png_vs_psd": {
+          "mad": 0.00735945,
+          "max": 2,
+          "pixels": 48540
+        }
+      },
+      "07-Hydrograph": {
+        "png": {
+          "px": [
+            2480,
+            1754
+          ],
+          "dpi": 150.01239999999999
+        },
+        "psd": {
+          "name": "07-Hydrograph.psd",
+          "text_groups": {
+            "07 Type": 47
+          },
+          "text_layers": 47,
+          "svg_labels_checked": 47,
+          "pixel_layers": 2,
+          "px": [
+            2480,
+            1754
+          ],
+          "dpi": 150.0,
+          "layers": [
+            "01 Paper",
+            "06 Charts",
+            "07 Type"
+          ],
+          "mode": "native",
+          "recomposed": {
+            "mad": 0.0,
+            "max": 0,
+            "pixels": 0
+          }
+        },
+        "png_vs_psd": {
+          "mad": 0.00649636,
+          "max": 2,
+          "pixels": 41705
+        }
+      },
+      "08-Comparison": {
+        "png": {
+          "px": [
+            2480,
+            1754
+          ],
+          "dpi": 150.01239999999999
+        },
+        "psd": {
+          "name": "08-Comparison.psd",
+          "text_groups": {
+            "07 Type": 54
+          },
+          "text_layers": 54,
+          "svg_labels_checked": 54,
+          "pixel_layers": 5,
+          "px": [
+            2480,
+            1754
+          ],
+          "dpi": 150.0,
+          "layers": [
+            "01 Paper",
+            "03 Catchments",
+            "04 Network",
+            "05 Map labels",
+            "06 Charts",
+            "07 Type"
+          ],
+          "mode": "native",
+          "recomposed": {
+            "mad": 0.0,
+            "max": 0,
+            "pixels": 0
+          }
+        },
+        "png_vs_psd": {
+          "mad": 0.0097437,
+          "max": 2,
+          "pixels": 62350
+        }
+      },
+      "09-Landscape": {
+        "png": {
+          "px": [
+            2480,
+            1754
+          ],
+          "dpi": 150.01239999999999
+        },
+        "psd": {
+          "name": "09-Landscape.psd",
+          "text_groups": {
+            "07 Type": 60
+          },
+          "text_layers": 60,
+          "svg_labels_checked": 60,
+          "pixel_layers": 6,
+          "px": [
+            2480,
+            1754
+          ],
+          "dpi": 150.0,
+          "layers": [
+            "01 Paper",
+            "02 Grid",
+            "03 Catchments",
+            "04 Network",
+            "05 Map labels",
+            "06 Charts",
+            "07 Type"
+          ],
+          "mode": "native",
+          "recomposed": {
+            "mad": 0.0,
+            "max": 0,
+            "pixels": 0
+          }
+        },
+        "png_vs_psd": {
+          "mad": 0.0096814,
+          "max": 3,
+          "pixels": 69765
+        }
+      },
+      "12-RainGarden": {
+        "png": {
+          "px": [
+            2480,
+            1754
+          ],
+          "dpi": 150.01239999999999
+        },
+        "psd": {
+          "name": "12-RainGarden.psd",
+          "text_groups": {
+            "07 Type": 88
+          },
+          "text_layers": 88,
+          "svg_labels_checked": 88,
+          "pixel_layers": 6,
+          "px": [
+            2480,
+            1754
+          ],
+          "dpi": 150.0,
+          "layers": [
+            "01 Paper",
+            "02 Grid",
+            "03 Catchments",
+            "04 Network",
+            "05 Map labels",
+            "06 Charts",
+            "07 Type"
+          ],
+          "mode": "native",
+          "recomposed": {
+            "mad": 0.0,
+            "max": 0,
+            "pixels": 0
+          }
+        },
+        "png_vs_psd": {
+          "mad": 0.01296545,
+          "max": 3,
+          "pixels": 92969
+        }
+      }
+    },
+    "GIS": {
+      "Catchments": 12,
+      "Links": 11,
+      "Nodes": 12,
+      "overlap_count": 0
+    },
+    "DXF": {
+      "version": "AC1009",
+      "unit_code": 0,
+      "layers": {
+        "SUBCATCH": 12,
+        "LABEL": 35,
+        "OUTLET": 12,
+        "LINK": 11,
+        "NODE": 11,
+        "OUTFALL": 1
+      },
+      "errors": 0,
+      "fixes": 0
+    }
+  }
+}

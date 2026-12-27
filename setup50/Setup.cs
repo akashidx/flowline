@@ -1,0 +1,556 @@
+using System;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Text;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Threading;
+using System.Windows.Forms;
+using System.Drawing;
+using System.Diagnostics;
+using Microsoft.Win32;
+
+[assembly: AssemblyTitle("Flowline")]
+[assembly: AssemblyDescription("Flowline · Offline setup and maintenance")]
+[assembly: AssemblyProduct("Flowline")]
+[assembly: AssemblyVersion(Build.Version4)]
+[assembly: AssemblyFileVersion(Build.Version4)]
+
+internal class Entry {
+    internal string Path, Hash;
+    internal long Length;
+}
+
+internal static class Files {
+    internal static readonly StringComparer CI=StringComparer.OrdinalIgnoreCase;
+    internal static readonly string Home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs","Flowline");
+    internal const string Uninstall=@"Software\Microsoft\Windows\CurrentVersion\Uninstall";
+    internal static readonly string Key=Uninstall+@"\Flowline-"+Build.Version;
+    internal static readonly string Exe="Flowline/Flowline.exe";
+#if REMOVE
+    internal static readonly string MaintenanceId=Hash(Application.ExecutablePath).Substring(0,16);
+#else
+    internal static readonly string MaintenanceId=Setup.HelperHash.Substring(0,16);
+#endif
+    internal static readonly string Helper=Path.Combine(Home,"Maintenance","Remove-"+MaintenanceId+".exe");
+    internal static readonly string Prefix=Build.Version+"-";
+    internal static readonly string[] LinkTitles={"Flowline "+Build.Version,"Flowline "+Build.Version,"Flowline "+Build.Version+" - Uninstall"};
+    internal static bool En=false;
+    internal static string T(string zh,string en) { return En?en:zh; }
+    internal static Stream Resource(string name) {
+        var s=Assembly.GetExecutingAssembly().GetManifestResourceStream("Flowline."+name);
+        if(s==null) throw new InvalidDataException(name);
+        return s;
+    }
+    internal static string Hash(Stream input) {
+        using(var h=SHA256.Create()) return BitConverter.ToString(h.ComputeHash(input)).Replace("-","").ToLowerInvariant();
+    }
+    internal static string Hash(string path) {
+        using(var fs=File.Open(path,FileMode.Open,FileAccess.Read,FileShare.Read)) return Hash(fs);
+    }
+    internal static void Guard(bool good,string msg) { if(!good) throw new InvalidDataException(msg); }
+    internal static void CleanPath(string path) {
+        var p=Path.GetFullPath(path);
+        while(!String.IsNullOrEmpty(p)) {
+            try {
+                Guard((File.GetAttributes(p)&FileAttributes.ReparsePoint)==0,"Link / junction: "+p);
+            }
+            catch(FileNotFoundException) {}
+            catch(DirectoryNotFoundException) {}
+            p=Path.GetDirectoryName(p);
+        }
+    }
+    internal static bool SafeName(string name) {
+        if(String.IsNullOrEmpty(name)||name.Length>220||name.Contains("\\")||name.Contains(":"))return false;
+        foreach(string part in name.Split('/')) {
+            if(part.Length==0||part!=part.Trim()||part.EndsWith(".")||part.IndexOfAny(Path.GetInvalidFileNameChars())>=0)return false;
+            string stem=part.Split('.')[0].TrimEnd().ToUpperInvariant();
+            if(stem=="CON"||stem=="PRN"||stem=="AUX"||stem=="NUL"||stem=="CONIN$"||stem=="CONOUT$"||
+                (stem.Length==4&&(stem.StartsWith("COM")||stem.StartsWith("LPT"))&&"0123456789¹²³".Contains(stem[3])))return false;
+        }
+        return true;
+    }
+    internal static string Inside(string root,string path) {
+        Guard(SafeName(path),"Unsafe name: "+path);
+        string parent=Path.GetFullPath(root).TrimEnd('\\')+"\\";
+        string full=Path.GetFullPath(Path.Combine(parent,path.Replace('/','\\')));
+        Guard(full.StartsWith(parent,StringComparison.OrdinalIgnoreCase)&&full.Length<248,
+              T("当前用户目录路径过长，请联系管理员改用路径较短的本地账户。","The user profile path is too long. Ask IT about using a shorter local account path.")+" "+path);
+        return full;
+    }
+    internal static Dictionary<string,Entry> Index() {
+        var index=new Dictionary<string,Entry>(CI);
+        using(var raw=Resource("Index")) {
+            Guard(Hash(raw)==Build.IndexHash,"Index SHA-256");
+            raw.Position=0;
+            using(var reader=new StreamReader(raw,new UTF8Encoding(false,true))) {
+                string line;
+                while((line=reader.ReadLine())!=null){
+                    var v=line.Split('\t');
+                    Guard(v.Length==3 && SafeName(v[2]) && v[0].Length==64,"Invalid file list");
+                    var ent=new Entry{Path=v[2],Hash=v[0],Length=Int64.Parse(v[1])};
+                    Guard(ent.Length>=0 && ent.Length<=2147483648L,"Bad length");
+                    index.Add(ent.Path,ent);
+                }
+            }
+        }
+        Guard(index.Count==Build.Count && index.ContainsKey(Exe) && index.Values.Sum(x=>x.Length)==Build.Size,"Package size");
+        return index;
+    }
+    internal static string LinkPath(int id) {
+        string dir=Environment.GetFolderPath(id==0?Environment.SpecialFolder.DesktopDirectory:Environment.SpecialFolder.Programs);
+        Guard(!String.IsNullOrEmpty(dir),"Windows shortcuts");
+        return Path.Combine(dir,LinkTitles[id]+".lnk");
+    }
+    internal static bool NoEntry(string path) {
+        try { File.GetAttributes(path);return false; }
+        catch(FileNotFoundException){return true;}
+        catch(DirectoryNotFoundException){return true;}
+    }
+    internal static string SizeText(long n) {return (n/1048576.0).ToString("0.0")+" MiB";}
+    internal static string Root() {
+        using(var key=Registry.CurrentUser.OpenSubKey(Key)) {
+            Guard(key!=null && (string)key.GetValue("FlowlinePayload")==Build.Digest &&
+                CI.Equals((string)key.GetValue("UninstallString"),"\""+Helper+"\""),"Flowline registration");
+            string root=(string)key.GetValue("InstallLocation");
+            string name=Path.GetFileName(root);
+            Guard(CI.Equals(Path.GetDirectoryName(root),Home) && name.StartsWith(Prefix,StringComparison.Ordinal) &&
+                  name.Length==Prefix.Length+12 && name.Substring(Prefix.Length).All(c=>Uri.IsHexDigit(c)),"Flowline location");
+            CleanPath(root);
+            return root;
+        }
+    }
+    internal static bool Unchanged(string path,Entry file) {
+        CleanPath(path);
+        return File.Exists(path) && new FileInfo(path).Length==file.Length && Hash(path)==file.Hash;
+    }
+    internal static bool Conflict(string key,string version,string digest) {
+        if(CI.Equals(key,"Flowline-"+Build.Version))return true;
+        Version installed;
+        if(!Version.TryParse(version,out installed)||String.IsNullOrEmpty(digest)||digest.Length!=64)return false;
+        var wanted=new Version(Build.Version);
+        return installed.Major==wanted.Major && installed.Minor==wanted.Minor &&
+            Math.Max(0,installed.Build)==Math.Max(0,wanted.Build) && Math.Max(0,installed.Revision)==Math.Max(0,wanted.Revision);
+    }
+}
+
+#if !REMOVE
+internal static class Extract {
+    internal static void Payload(string root,Action<int,string> progress) {
+        var index=Files.Index();
+        Files.Guard(Files.NoEntry(root),"Directory exists");
+        Files.CleanPath(root);
+        progress(1,Files.T("正在校验完整安装包…","Verifying package…"));
+        using(var raw=Files.Resource("Payload")) {
+            Files.Guard(raw.Length==Build.ZipSize && Files.Hash(raw)==Build.Digest,"ZIP SHA-256");
+            raw.Position=0;
+            using(var zip=new ZipArchive(raw,ZipArchiveMode.Read,true)) {
+                Files.Guard(zip.Entries.Count==index.Count,"File count");
+                var seen=new HashSet<string>(Files.CI);
+                foreach(var e in zip.Entries) {
+                    string full=Files.Inside(root,e.FullName);
+                    Entry ent;
+                    if(!seen.Add(full)||!index.TryGetValue(e.FullName,out ent)||e.FullName!=ent.Path||e.Length!=ent.Length)
+                        throw new InvalidDataException(e.FullName);
+                }
+                var targetDrive=new DriveInfo(Path.GetPathRoot(root));
+                Files.Guard(targetDrive.AvailableFreeSpace>Build.Size+16*1048576,
+                    Files.T("可用空间不足。","Insufficient free space."));
+                Directory.CreateDirectory(root);
+                var buf=new byte[131072];
+                long done=0;
+                foreach(var e in zip.Entries) {
+                    string path=Files.Inside(root,e.FullName);
+                    string parent=Path.GetDirectoryName(path);
+                    Files.CleanPath(path);
+                    Directory.CreateDirectory(parent);
+                    Files.CleanPath(parent);
+                    using(var input=e.Open())
+                    using(var output=new FileStream(path,FileMode.CreateNew,FileAccess.ReadWrite,FileShare.None)) {
+                        int n;
+                        long limit=e.Length;
+                        while((n=input.Read(buf,0,buf.Length))>0) {
+                            limit-=n;
+                            Files.Guard(limit>=0,"File too long");
+                            output.Write(buf,0,n);
+                        }
+                        output.Flush();
+                        output.Position=0;
+                        Files.Guard(limit==0 && Files.Hash(output)==index[e.FullName].Hash,"SHA-256: "+e.FullName);
+                    }
+                    done+=e.Length;
+                    progress(8+(int)(done*82/Build.Size),e.FullName);
+                }
+            }
+        }
+        using(var resource=Files.Resource("Remove")) Files.Guard(Files.Hash(resource)==Setup.HelperHash,"Maintenance SHA-256");
+    }
+    // Diagnostic mode is a separate entry before any window, registry access
+    // or shortcut operation. The caller can only name a fresh sandbox folder.
+    internal static int Sandbox(string directory) {
+        try {
+            string p=Path.GetFullPath(directory);
+            var here=new DirectoryInfo(Path.GetDirectoryName(p));
+            Files.Guard(here.Name=="setup50" && here.Parent.Name=="work" &&
+                Path.GetFileName(p).StartsWith("verify-") && Files.NoEntry(p),"Sandbox");
+            Payload(p,delegate(int n,string s){});
+            return 0;
+        } catch(Exception) { return 12; }
+    }
+}
+#endif
+
+internal static class ActionPlan {
+#if REMOVE
+    internal static void Preview(string root) {
+        Files.Guard(Files.CI.Equals(Application.ExecutablePath,Files.Helper) && Files.CI.Equals(Files.Root(),root),"Maintenance registration");
+        Files.CleanPath(Files.Helper);
+        using(var reg=Registry.CurrentUser.OpenSubKey(Files.Key)) {
+            Files.Guard(Files.Hash(Files.Helper)==(string)reg.GetValue("HelperHash"),"Maintenance SHA-256");
+        }
+    }
+    static bool RemoveOne(string path,string hash) {
+        if(Files.NoEntry(path)) return true;
+        Files.CleanPath(path);
+        if(!File.Exists(path)||Files.Hash(path)!=hash)return false;
+        File.Delete(path);
+        return true;
+    }
+    internal static string Apply(string root,bool desktop,Action<int,string> update) {
+        Preview(root);
+        var index=Files.Index();
+        int done=0,changed=0;
+        // Verify access before deleting anything. Changed and additional
+        // documents are deliberately left where the user saved them.
+        var pending=new List<Entry>();
+        var folders=new HashSet<string>(Files.CI);
+        folders.Add(root);
+        foreach(var ent in index.Values) {
+            string path=Files.Inside(root,ent.Path);
+            Files.CleanPath(path);
+            string parent=Path.GetDirectoryName(path);
+            while(!Files.CI.Equals(parent,root)){
+                folders.Add(parent);
+                parent=Path.GetDirectoryName(parent);
+            }
+            if(!Files.NoEntry(path)) {
+                if(Files.Unchanged(path,ent))
+                    pending.Add(ent);
+                else changed++;
+            }
+            update(1+(++done*38/index.Count),ent.Path);
+        }
+        done=0;
+        foreach(var ent in pending) {
+            if(!RemoveOne(Files.Inside(root,ent.Path),ent.Hash)) changed++;
+            update(40+(++done*55/pending.Count),ent.Path);
+        }
+        foreach(string folder in folders.OrderByDescending(f=>f.Length)) {
+            Files.CleanPath(folder);
+            if(Directory.Exists(folder) && !Directory.EnumerateFileSystemEntries(folder).Any())Directory.Delete(folder,false);
+        }
+        using(var reg=Registry.CurrentUser.OpenSubKey(Files.Key)) {
+            for(int i=0;i<3;i++) {
+                string hash=(string)reg.GetValue("Link"+i);
+                if(!String.IsNullOrEmpty(hash)&&!RemoveOne(Files.LinkPath(i),hash))changed++;
+            }
+            Files.Guard(reg.SubKeyCount==0,"Unexpected maintenance key");
+        }
+        Preview(root);
+        Registry.CurrentUser.DeleteSubKey(Files.Key,false);
+        update(100,"");
+        if(changed>0||Directory.Exists(root))return Files.T("保留了更改或新增的文件。","Modified or additional files have been kept.");
+        return Files.T("已移除应用和快捷方式。","The application and its shortcuts were removed.");
+    }
+#else
+    internal static void Preview(string root) {
+        Requirements.Verify();
+        Files.CleanPath(Files.Home);
+        using(var parent=Registry.CurrentUser.OpenSubKey(Files.Uninstall)) {
+            if(parent!=null)foreach(string entry in parent.GetSubKeyNames()) {
+                if(!entry.StartsWith("Flowline-",StringComparison.OrdinalIgnoreCase))continue;
+                using(var reg=parent.OpenSubKey(entry)){
+                    if(reg==null)continue;
+                    Files.Guard(!Files.Conflict(entry,reg.GetValue("DisplayVersion") as string,reg.GetValue("FlowlinePayload") as string),
+                        "已安装 Flowline "+Build.Version+"。需要重新安装时，请先通过 Windows 设置卸载当前版本。已有文件不会被覆盖。\r\n\r\nThis version is already installed. Uninstall it in Windows Settings first. Existing files will not be overwritten.");
+                }
+            }
+        }
+        Files.Guard(Files.NoEntry(root),"Installation folder exists");
+        Files.CleanPath(Files.Helper);
+        Files.Guard(Files.NoEntry(Files.Helper) || Files.Hash(Files.Helper)==Setup.HelperHash,
+                    Files.T("维护程序已改变，安装已停止。","Existing maintenance file differs."));
+    }
+    static string Shortcut(int id,string root) {
+        string path=Files.LinkPath(id);
+        Files.CleanPath(path);
+        if(!Files.NoEntry(path)) return null;
+        string target=id==2?Files.Helper:Files.Inside(root,Files.Exe);
+        string staged=Path.Combine(Path.GetDirectoryName(path),"Flowline-"+Guid.NewGuid().ToString("N")+".lnk");
+        Files.Guard(Files.NoEntry(staged),"Shortcut exists");
+        dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell",true));
+        dynamic link=shell.CreateShortcut(staged);
+        link.TargetPath=target;
+        link.WorkingDirectory=Path.GetDirectoryName(target);
+        link.IconLocation=target+",0";
+        link.Description=Files.LinkTitles[id];
+        link.Save();
+        string digest=Files.Hash(staged);
+        File.Move(staged,path);
+        return digest;
+    }
+    internal static string Apply(string root,bool desktop,Action<int,string> update) {
+        Preview(root);
+        string stage=Path.Combine(Files.Home,"Setup-"+Guid.NewGuid().ToString("N"));
+        Extract.Payload(stage,update);
+        Preview(root);
+        update(92,Files.T("正在登记应用…","Registering application…"));
+        Directory.CreateDirectory(Path.GetDirectoryName(Files.Helper));
+        if(Files.NoEntry(Files.Helper)) {
+            string q=Files.Helper+"."+Guid.NewGuid().ToString("N")+".tmp";
+            using(var source=Files.Resource("Remove"))
+            using(var write=new FileStream(q,FileMode.CreateNew,FileAccess.Write,FileShare.None))source.CopyTo(write);
+            Files.Guard(Files.Hash(q)==Setup.HelperHash,"Maintenance verification");
+            File.Move(q,Files.Helper);
+        }
+        Files.Guard(Files.Hash(Files.Helper)==Setup.HelperHash,"Maintenance mismatch");
+        Directory.Move(stage,root);
+        string target=Files.Inside(root,Files.Exe);
+        int missing=0;
+        try {
+            using(var reg=Registry.CurrentUser.CreateSubKey(Files.Key)){
+                Files.Guard(reg.ValueCount==0,"Installation entry exists");
+                reg.SetValue("DisplayName","Flowline "+Build.Version);
+                reg.SetValue("DisplayVersion",Build.Version);
+                reg.SetValue("DisplayIcon",target+",0");
+                reg.SetValue("InstallLocation",root);
+                reg.SetValue("EstimatedSize",(int)((Build.Size+1023)/1024),RegistryValueKind.DWord);
+                reg.SetValue("NoModify",1);
+                reg.SetValue("NoRepair",1);
+                reg.SetValue("FlowlinePayload",Build.Digest);
+                reg.SetValue("HelperHash",Setup.HelperHash);
+                reg.SetValue("UninstallString","\""+Files.Helper+"\"");
+                update(96,Files.T("正在创建快捷方式…","Creating shortcuts…"));
+                for(int i=desktop?0:1;i<3;i++) {
+                    try {
+                        var hash=Shortcut(i,root);
+                        if(hash!=null) reg.SetValue("Link"+i,hash); else missing++;
+                    } catch(Exception) { missing++; }
+                }
+            }
+        } catch {
+            // A failed registration leaves a complete checked payload. Never
+            // remove or replace an existing user's folders to recover.
+            throw;
+        }
+        update(100,"");
+        return missing==0?Files.T("可从开始菜单打开应用。","Open Flowline from the Start menu."):
+               Files.T("已安装。部分快捷方式重名或不可写，已保留原文件。","Installed. Some shortcuts already existed or could not be written.");
+    }
+#endif
+}
+
+internal sealed class Installer : Form {
+    Panel band=new Panel();
+    Label brand=new Label(),title=new Label(),lead=new Label(),folderLabel=new Label(),info=new Label(),status=new Label();
+    Button action=new Button(),cancel=new Button(),lang=new Button();
+    TextBox path=new TextBox();
+    CheckBox desktop=new CheckBox();
+#if !REMOVE
+    Button terms=new Button();
+    TextBox notice=new TextBox();
+    bool reading;
+    internal void ShowConditions(bool open){
+        if(running || complete)return;
+        reading=open;
+        lead.Visible=folderLabel.Visible=path.Visible=info.Visible=desktop.Visible=!open;
+        notice.Visible=open;
+        Fill();
+        if(open){notice.Select(0,0);notice.ScrollToCaret();notice.Focus();}
+        else terms.Focus();
+    }
+#endif
+    ProgressBar bar=new ProgressBar();
+    Color teal=Color.FromArgb(8,126,120),ink=Color.FromArgb(23,47,61);
+    bool running=false,complete=false;
+    string root;
+    static string T(string zh,string en){return Files.T(zh,en);}
+    void Place(Control c,int x,int y,int w,int h) {
+        c.SetBounds(x,y,w,h);
+        Controls.Add(c);
+    }
+    void Fill(){
+#if REMOVE
+        Text=T("卸载 Flowline","Uninstall Flowline");
+        title.Text=T("移除 Flowline "+Build.Version,"Remove Flowline "+Build.Version);
+        lead.Text=T("请先关闭 Flowline。仅移除内容未改变的安装文件与快捷方式。更改过的图纸、个人工程和小型维护工具将保留。","Close Flowline first. Unchanged application files and shortcuts will be removed. Edited drawings, personal work and the small maintenance utility stay.");
+        info.Text=T("移除前将逐项核对安装记录。","Each file is checked before removal.");
+        action.Text=T("确认卸载","Uninstall");
+#else
+        Text=T("安装 Flowline","Install Flowline");
+        title.Text=T("安装 Flowline "+Build.Version,"Install Flowline "+Build.Version);
+        lead.Text=T("城市雨洪模拟与场地设计。包含中英文桌面应用、示例工程、设计图集和离线说明。","Stormwater modelling and site design. Includes the bilingual desktop app, sample projects, drawings and offline guides.");
+        info.Text=T("仅当前用户   ·   无需管理员权限   ·   约 ","Current user only   ·   No admin rights   ·   About ")+Files.SizeText(Build.Size);
+        action.Text=T("立即安装","Install");
+        terms.Text=reading?T("返回安装选项","Back to options"):T("查看组件条款","Component terms");
+        if(reading)title.Text=T("Windows 组件条款","Windows component terms");
+        notice.Text=T(
+            "本程序使用随 Python 提供的 Microsoft 可分发代码。以下约定只适用于这些组件。点击“立即安装”，表示您同意：\r\n\r\n"+
+            "1. 保留 Microsoft 组件的版权、商标和专利声明。\r\n2. 不在软件名称中使用 Microsoft 商标，也不暗示其提供或认可本软件。\r\n"+
+            "3. 仅为 Microsoft 操作系统、运行时技术或应用平台分发这些组件。\r\n4. 不将这些组件用于恶意、欺骗或违法的软件。\r\n"+
+            "5. 再分发时，要求分发者及外部用户接受保护程度不低于 Microsoft 要求的条款。保留随附许可。\r\n\r\n"+
+            "安装后的原文见 Flowline\\licenses\\Python.txt 中的 Additional Conditions。其他组件和数据遵循各自许可。不同意请取消安装。",
+            "The following terms apply only to Microsoft Distributable Code included with Python. By selecting Install you agree to:\r\n\r\n"+
+            "1. Preserve all Microsoft copyright, trademark and patent notices.\r\n2. Do not use Microsoft trademarks in product names or imply Microsoft origin or endorsement.\r\n"+
+            "3. Distribute the code only for Microsoft operating systems, runtime technologies or application platforms.\r\n4. Do not include the code in malicious, deceptive or unlawful programs.\r\n"+
+            "5. Require distributors and external end users to agree to terms at least as protective as Microsoft's requirements. Preserve the included notices.\r\n\r\n"+
+            "See Additional Conditions in Flowline\\licenses\\Python.txt after installation. Other components and data have their own licenses. If you disagree, cancel setup.");
+        notice.Select(0,0);
+        desktop.Text=T("创建桌面快捷方式","Create a desktop shortcut");
+#endif
+        folderLabel.Text=T("应用位置","Application folder");
+        lang.Text=Files.En?"简体中文":"English";
+        cancel.Text=T("取消","Cancel");
+#if REMOVE
+        status.Text=T("离线安装包   ·   SHA-256 文件校验","Offline package   ·   SHA-256 file verification");
+#else
+        status.Text=reading?
+            T("向下滚动阅读全部条款。点击“立即安装”即表示同意。","Scroll to read all terms. By clicking Install, you agree to them."):
+            T("点击“立即安装”即表示您同意组件条款。","By clicking Install, you agree to the component terms.");
+#endif
+    }
+    internal Installer(string folder) {
+        root=folder;
+        Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        AutoScaleMode=AutoScaleMode.Dpi;
+        AutoScaleDimensions=new SizeF(96f,96f);
+        FormBorderStyle=FormBorderStyle.FixedSingle;
+        MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;
+        Font=new Font("Microsoft YaHei UI",10F);
+        BackColor=Color.White;ForeColor=ink;
+        ClientSize=new Size(600,428);
+        Place(band,0,0,600,56);
+        band.BackColor=ink;
+        brand.Text="◒    FLOWLINE     /    "+Build.Version;
+        brand.Font=new Font("Segoe UI",13,FontStyle.Bold);
+        brand.ForeColor=Color.White; brand.SetBounds(28,15,350,35);band.Controls.Add(brand);
+        lang.SetBounds(465,11,106,34);lang.FlatStyle=FlatStyle.Flat;lang.ForeColor=Color.White;
+        lang.FlatAppearance.BorderColor=Color.FromArgb(92,117,130);
+        lang.Click+=delegate {Files.En=!Files.En;Fill();};
+        band.Controls.Add(lang);
+        Place(title,28,76,545,38);title.Font=new Font("Microsoft YaHei UI",17,FontStyle.Bold);
+        Place(lead,29,121,545,66);lead.ForeColor=Color.FromArgb(76,97,110);
+        Place(folderLabel,29,189,545,23);folderLabel.ForeColor=teal;
+        Place(path,30,215,540,28);
+        path.ReadOnly=true;path.Text=root;path.BackColor=Color.FromArgb(245,248,249);
+        path.BorderStyle=BorderStyle.FixedSingle;path.Font=new Font("Segoe UI",9.5F);
+        Place(info,29,253,550,28);
+        Place(desktop,30,279,540,28);desktop.Checked=true;
+#if REMOVE
+        desktop.Visible=false;
+#else
+        desktop.Width=330;
+        Place(notice,30,118,540,149);
+        notice.Multiline=true;notice.ReadOnly=true;notice.ScrollBars=ScrollBars.Vertical;
+        notice.BackColor=Color.FromArgb(245,248,249);notice.BorderStyle=BorderStyle.FixedSingle;
+        notice.Height=149;notice.Visible=false;
+        Place(terms,389,275,181,32);terms.FlatStyle=FlatStyle.Flat;
+        terms.ForeColor=teal;terms.FlatAppearance.BorderColor=Color.FromArgb(176,208,201);
+        terms.Click+=delegate{ShowConditions(!reading);};
+#endif
+        Place(bar,30,282,540,17);bar.Visible=false;
+        Place(status,29,312,542,35);status.AutoEllipsis=true;status.ForeColor=Color.FromArgb(80,107,119);
+        status.Font=new Font("Microsoft YaHei UI",9F);
+        Place(action,416,357,154,44);action.ForeColor=Color.White;action.BackColor=teal;
+        action.FlatStyle=FlatStyle.Flat;action.FlatAppearance.BorderSize=0;
+        Place(cancel,285,357,116,44);cancel.FlatStyle=FlatStyle.Flat;
+        cancel.FlatAppearance.BorderColor=Color.FromArgb(194,211,217);
+        cancel.Click+=delegate {Close();};
+        action.Click+=Start;
+        FormClosing+=delegate(object sender,FormClosingEventArgs e){ if(running)e.Cancel=true;};
+        Fill();
+    }
+    void Display(int value,string text){
+        BeginInvoke(new Action(delegate{bar.Value=value;status.Text=text;}));
+    }
+    void Start(object sender,EventArgs e){
+        if(running)return;
+        if(complete) {
+#if !REMOVE
+            try {
+                string app=Files.Inside(root,Files.Exe);
+                Files.CleanPath(app);
+                Files.Guard(Files.Hash(app)==Files.Index()[Files.Exe].Hash,"Flowline SHA-256");
+                Process.Start(new ProcessStartInfo(app){WorkingDirectory=Path.GetDirectoryName(app),UseShellExecute=false,
+                    Arguments=Files.En?"--welcome-en":""});
+            } catch(Exception exc) { MessageBox.Show(this,exc.Message,Text);return; }
+#endif
+            Close();return;
+        }
+        bool desk=desktop.Checked;
+#if !REMOVE
+        ShowConditions(false);
+        terms.Visible=false;
+#endif
+        running=true;desktop.Visible=false;bar.Visible=true;action.Enabled=false;cancel.Enabled=false;lang.Enabled=false;
+        action.Text=T("处理中…","Working…");
+        var thread=new Thread(new ThreadStart(delegate {
+            string answer=null;
+            Exception error=null;
+            try { answer=ActionPlan.Apply(root,desk,Display); } catch(Exception exc) {error=exc;}
+            BeginInvoke(new Action(delegate{
+                running=false;cancel.Enabled=true;cancel.Text=T("关闭","Close");
+                if(error!=null) {
+                    status.Text=T("操作未完成，请查看详细信息。","Could not finish. See details.");
+                    bar.Visible=false;action.Visible=false;
+                    MessageBox.Show(this,error.Message,Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);
+                    return;
+                }
+                complete=true;action.Enabled=true;status.Text=answer;
+#if REMOVE
+                title.Text=T("已完成卸载","Uninstall complete");
+                action.Text=T("完成","Finish");cancel.Visible=false;
+#else
+                title.Text=T("Flowline 已就绪","Flowline is ready");
+                action.Text=T("打开 Flowline","Open Flowline");
+#endif
+            }));
+        }));
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+    }
+}
+
+internal static class Program {
+    [STAThread]
+    static int Main(string[] args){
+#if !REMOVE
+        if(args.Length==2 && args[0]=="--verify-only")return Extract.Sandbox(args[1]);
+#endif
+        if(args.Length!=0)return 64;
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(false);
+        try {
+            bool first;
+            using(var mutex=new Mutex(true,@"Local\FlowlineSetup_Desktop",out first)) {
+                Files.Guard(first,"Flowline 安装窗口已打开。 / Setup is already open.");
+#if REMOVE
+                string root=Files.Root();
+#else
+                Files.Guard(Path.IsPathRooted(Files.Home),"无法定位当前用户的本地应用目录。 / Cannot locate the local application data folder.");
+                Requirements.Verify(true);
+                if(!Prerequisites.Ensure())return 2;
+                string root=Path.Combine(Files.Home,Files.Prefix+Guid.NewGuid().ToString("N").Substring(0,12));
+#endif
+                ActionPlan.Preview(root);
+                Application.Run(new Installer(root));
+            }
+            return 0;
+        } catch(Exception ex) {
+            MessageBox.Show(ex.Message,"Flowline",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+            return 1;
+        }
+    }
+}
