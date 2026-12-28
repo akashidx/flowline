@@ -1,10 +1,10 @@
-# Flowline 7.0 · 在 Windows 上构建与复核
+# Flowline 7.0.1 · 在 Windows 上构建与复核
 
-只想使用软件，请下载 [Windows 安装包](https://github.com/akashidx/flowline/releases/download/v7.0.0/Flowline-7.0-Windows.zip)，按[安装说明](README.md#安装并跑通第一个模型)操作。下文供开发者使用。
+安装包版本为 7.0.1。桌面主程序及计算引擎沿用 7.0，更新了安装程序、卸载程序、随附图解与说明。只想使用软件，请下载 [Windows 安装包](https://github.com/akashidx/flowline/releases/download/v7.0.1/Flowline-7.0.1-Windows.zip)，按[安装说明](README.md#安装并跑通第一个模型)操作。下文供开发者使用。
 
 | 目标 | 所需材料 |
 | --- | --- |
-| 检查源码与算例 | v7.0.0 源码，Python 3.11 |
+| 检查源码与算例 | v7.0.1 源码，Python 3.11 |
 | 运行桌面程序 | 另需已核验的求解器、离线资料、Windows 运行库和 Python 依赖 |
 | 构建安装器并做完整回归 | 另需配套图集、练习、图解、运行时和许可清单，以及 .NET Framework 编译器。原生三维格式测试还需本机设计软件 |
 
@@ -15,7 +15,7 @@
 在路径较短、可写的本地新目录打开 PowerShell。以下各节默认从仓库根目录执行。使用 Windows 10/11 x64、64 位 CPython 3.11。保留 Git 检出的文本编码与换行，算例会按字节核验。
 
 ~~~powershell
-git clone --branch v7.0.0 https://github.com/akashidx/flowline.git
+git clone --branch v7.0.1 https://github.com/akashidx/flowline.git
 Set-Location flowline
 py -3.11 -B -X utf8 tools/source_check.py
 ~~~
@@ -56,7 +56,7 @@ $py = (Resolve-Path .\.venv\Scripts\python.exe).Path
 
 `--desktop` 检查版本、资源、导入和界面拼装，最后一行才打开窗口。Flowline 在 WebView2 中加载内存界面，无需本地 HTTP 服务器。运行「溪畔社区」应得到 47 个报告时刻。按 **F7** 打开专业工作台，按 **F8** 浏览原版菜单。
 
-基础手册读取 `offline-manual/Guide.html`。若要在开发版中打开 7.0 图解，将[新版图解](https://github.com/akashidx/flowline/releases/download/v7.0.0/Flowline-7.0-Guide-zh.pdf)另存为 `app/Guide7.pdf`。本机设置、下载的 PDF 和测试输出不应提交。
+基础手册读取 `offline-manual/Guide.html`。若要在开发版中打开 7.0 图解，将[新版图解](https://github.com/akashidx/flowline/releases/download/v7.0.1/Flowline-7.0.1-Guide-zh.pdf)另存为 `app/Guide7.pdf`。本机设置、下载的 PDF 和测试输出不应提交。
 
 ## 4. 冻结桌面程序
 
@@ -125,6 +125,6 @@ Invoke-FlowlineCheck -Options '--verify-design'
 & $py -B -X utf8 setup70/build.py ../kit7
 ~~~
 
-构建脚本调用 .NET Framework 64 位 C# 编译器，核对求解器、界面、许可和指定运行时。产物位于新的 `setup70/build-*/` 目录，含 `Flowline-7.0-Windows.zip`、`Files.tsv` 和 `result.json`。预留套件大小三倍另加 64 MiB 的空间。安装器未经代码签名。
+构建脚本调用 .NET Framework 64 位 C# 编译器，核对求解器、界面、许可和指定运行时。产物位于新的 `setup70/build-*/` 目录，含 `Flowline-7.0.1-Windows.zip`、`Files.tsv` 和 `result.json`。预留套件大小三倍另加 64 MiB 的空间。安装器未经代码签名。
 
-[安装器工程说明](setup70/README.md)列出了静态校验与并存规则。构建不会运行安装器。对每个拟发布的包还需实测组件条款确认、安装、快捷方式、示例启动、卸载和用户文件保留情况。真实设备上的验证范围见 [7.0 验收记录](https://github.com/akashidx/flowline/releases/download/v7.0.0/Flowline-7.0-Verification.pdf)。
+[安装器工程说明](setup70/README.md)列出了静态校验与并存规则。构建不会运行安装器。对每个拟发布的包还需实测组件条款确认、安装、快捷方式、示例启动、卸载和用户文件保留情况。实测范围见 [7.0.1 安装与卸载记录](https://github.com/akashidx/flowline/releases/download/v7.0.1/Flowline-7.0.1-Install-checks.json)。

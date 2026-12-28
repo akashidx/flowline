@@ -36,7 +36,7 @@ internal static class Files {
     internal static readonly string MaintenanceId=Setup.HelperHash.Substring(0,16);
 #endif
     internal static readonly string Helper=Path.Combine(Home,"Maintenance","Remove-"+MaintenanceId+".exe");
-    internal static readonly string Prefix=Build.Version+"-";
+    internal static readonly string DefaultLocation=Path.Combine(Home,"Desktop");
     internal static readonly string[] LinkTitles={Name,Name,Name+" - Uninstall"};
     internal static bool En=false;
     internal static string T(string zh,string en) { return En?en:zh; }
@@ -78,7 +78,7 @@ internal static class Files {
         string parent=Path.GetFullPath(root).TrimEnd('\\')+"\\";
         string full=Path.GetFullPath(Path.Combine(parent,path.Replace('/','\\')));
         Guard(full.StartsWith(parent,StringComparison.OrdinalIgnoreCase)&&full.Length<248,
-              T("当前用户目录路径过长，请联系管理员改用路径较短的本地账户。","The user profile path is too long. Ask IT about using a shorter local account path.")+" "+path);
+              T("安装路径过长，请选择较短的目录。","Choose a shorter installation path.")+" "+path);
         return full;
     }
     internal static Dictionary<string,Entry> Index() {
@@ -116,10 +116,9 @@ internal static class Files {
             Guard(key!=null && (string)key.GetValue("FlowlinePayload")==Build.Digest &&
                 CI.Equals((string)key.GetValue("UninstallString"),"\""+Helper+"\""),"Flowline registration");
             string root=(string)key.GetValue("InstallLocation");
-            string name=Path.GetFileName(root);
-            Guard(CI.Equals(Path.GetDirectoryName(root),Home) && name.StartsWith(Prefix,StringComparison.Ordinal) &&
-                  name.Length==Prefix.Length+12 && name.Substring(Prefix.Length).All(c=>Uri.IsHexDigit(c)),"Flowline location");
-            CleanPath(root);
+            Guard(CI.Equals(root,InstallLocation.Normalize(root)),"Flowline location");
+            InstallLocation.Local(root);
+            InstallLocation.VerifyIdentity(root,key);
             return root;
         }
     }
@@ -149,9 +148,7 @@ internal static class Extract {
                     if(!seen.Add(full)||!index.TryGetValue(e.FullName,out ent)||e.FullName!=ent.Path||e.Length!=ent.Length)
                         throw new InvalidDataException(e.FullName);
                 }
-                var targetDrive=new DriveInfo(Path.GetPathRoot(root));
-                Files.Guard(targetDrive.AvailableFreeSpace>Build.Size+16*1048576,
-                    Files.T("可用空间不足。","Insufficient free space."));
+                InstallLocation.CheckSpace(root);
                 Directory.CreateDirectory(root);
                 var buf=new byte[131072];
                 long done=0;
@@ -209,7 +206,9 @@ internal static class ActionPlan {
         // documents are deliberately left where the user saved them.
         var pending=new List<Entry>();
         var folders=new HashSet<string>(Files.CI);
-        folders.Add(root);
+        using(var reg=Registry.CurrentUser.OpenSubKey(Files.Key)) {
+            if((int)reg.GetValue("CreatedFolder",0)==1)folders.Add(root);
+        }
         foreach(var ent in index.Values) {
             string path=Files.Inside(root,ent.Path);
             Files.CleanPath(path);
@@ -230,6 +229,10 @@ internal static class ActionPlan {
             if(!RemoveOne(Files.Inside(root,ent.Path),ent.Hash)) changed++;
             update(40+(++done*55/pending.Count),ent.Path);
         }
+        Preview(root);
+        string marker=Path.Combine(root,InstallLocation.Marker);
+        Files.CleanPath(marker);
+        File.Delete(marker);
         foreach(string folder in folders.OrderByDescending(f=>f.Length)) {
             Files.CleanPath(folder);
             if(Directory.Exists(folder) && !Directory.EnumerateFileSystemEntries(folder).Any())Directory.Delete(folder,false);
@@ -241,10 +244,9 @@ internal static class ActionPlan {
             }
             Files.Guard(reg.SubKeyCount==0,"Unexpected maintenance key");
         }
-        Preview(root);
         Registry.CurrentUser.DeleteSubKey(Files.Key,false);
         update(100,"");
-        if(changed>0||Directory.Exists(root))return Files.T("保留了更改或新增的文件。","Modified or additional files have been kept.");
+        if(changed>0||(Directory.Exists(root)&&Directory.EnumerateFileSystemEntries(root).Any()))return Files.T("保留了更改或新增的文件。","Modified or additional files have been kept.");
         return Files.T("已移除应用和快捷方式。","The application and its shortcuts were removed.");
     }
 #else
@@ -253,10 +255,10 @@ internal static class ActionPlan {
         Files.CleanPath(Files.Home);
         using(var current=Registry.CurrentUser.OpenSubKey(Files.Key)) {
             Files.Guard(current==null,Files.T(
-                "已存在 Flowline 7.0 安装项。不会覆盖已有文件。",
-                "Flowline 7.0 is already registered. Existing files will be kept."));
+                "已安装 Flowline 7.0。如需更换安装位置，请先备份工程，并在 Windows 的“已安装的应用”中卸载旧版。",
+                "Flowline 7.0 is installed. Back up your projects and uninstall it in Windows Installed apps before choosing a new location."));
         }
-        Files.Guard(Files.NoEntry(root),"Installation folder exists");
+
         Files.CleanPath(Files.Helper);
         Files.Guard(Files.NoEntry(Files.Helper) || Files.Hash(Files.Helper)==Setup.HelperHash,
                     Files.T("维护程序已改变，安装已停止。","Existing maintenance file differs."));
@@ -281,7 +283,13 @@ internal static class ActionPlan {
     }
     internal static string Apply(string root,bool desktop,Action<int,string> update) {
         Preview(root);
-        string stage=Path.Combine(Files.Home,"Setup-"+Guid.NewGuid().ToString("N"));
+        string summary;
+        InstallLocation.Validate(root,true,out summary);
+        bool existing=Directory.Exists(root);
+        string stage=InstallLocation.CreateStageName(root);
+        Files.CleanPath(stage);
+        Directory.CreateDirectory(Path.GetDirectoryName(root));
+        Files.CleanPath(stage);
         Extract.Payload(stage,update);
         Preview(root);
         update(92,Files.T("正在登记应用…","Registering application…"));
@@ -294,7 +302,7 @@ internal static class ActionPlan {
             File.Move(q,Files.Helper);
         }
         Files.Guard(Files.Hash(Files.Helper)==Setup.HelperHash,"Maintenance mismatch");
-        Directory.Move(stage,root);
+        string locationId=InstallLocation.Commit(root,stage,existing);
         string target=Files.Inside(root,Files.Exe);
         int missing=0;
         try {
@@ -303,7 +311,9 @@ internal static class ActionPlan {
                 reg.SetValue("DisplayName",Files.Name);
                 reg.SetValue("DisplayVersion",Build.Version);
                 reg.SetValue("DisplayIcon",target+",0");
-                reg.SetValue("InstallLocation",root);
+                reg.SetValue("InstallLocation",root,RegistryValueKind.String);
+                reg.SetValue("LocationId",locationId);
+                reg.SetValue("CreatedFolder",existing?0:1,RegistryValueKind.DWord);
                 reg.SetValue("EstimatedSize",(int)((Build.Size+1023)/1024),RegistryValueKind.DWord);
                 reg.SetValue("NoModify",1);
                 reg.SetValue("NoRepair",1);
@@ -337,13 +347,64 @@ internal sealed class Installer : Form {
     TextBox path=new TextBox();
     CheckBox desktop=new CheckBox();
 #if !REMOVE
-    Button terms=new Button();
+    Button terms=new Button(),browse=new Button();
+    Label disk=new Label();
+    System.Windows.Forms.Timer delay=new System.Windows.Forms.Timer();
+    void QueueCheck(){
+        if(running||complete)return;
+        delay.Stop();
+        disk.Text=T("正在检查安装位置…","Checking installation folder…");
+        disk.ForeColor=ink;
+        action.Enabled=false;
+        delay.Interval=220;
+        delay.Start();
+    }
+    bool CheckDestination(){
+        if(running||complete)return false;
+        delay.Stop();
+        try {
+            string detail;
+            root=InstallLocation.Validate(path.Text,true,out detail);
+            disk.Text=detail;
+            disk.ForeColor=Color.FromArgb(4,108,88);
+            action.Enabled=true;
+        } catch(Exception error){
+            action.Enabled=false;
+            disk.Text=error is InvalidDataException ? error.Message :
+                error is UnauthorizedAccessException ? T("无权访问，请选择有写入权限的文件夹。","Access denied. Choose a writable folder.") :
+                T("无法使用该安装位置，请检查路径和磁盘。","Cannot use this folder. Check the path and drive.");
+            disk.ForeColor=Color.FromArgb(171,55,35);
+        }
+        delay.Interval=4000;
+        delay.Start();
+        return action.Enabled;
+    }
+    void BrowseFolder(object sender,EventArgs e){
+        if(running||complete||reading)return;
+        using(var dialog=new FolderBrowserDialog()){
+            dialog.Description=T("选择上级文件夹。将自动添加 Flowline 7.0，返回后可修改完整路径。",
+              "Choose a parent folder. Flowline 7.0 is added automatically. You can edit the path afterwards.");
+            dialog.ShowNewFolderButton=true;
+            try {
+                string start=InstallLocation.Normalize(path.Text);
+                InstallLocation.Local(start);
+                while(!String.IsNullOrEmpty(start)&&!Directory.Exists(start))start=Path.GetDirectoryName(start);
+                if(!String.IsNullOrEmpty(start))dialog.SelectedPath=start;
+            } catch(Exception){}
+            if(dialog.ShowDialog(this)==DialogResult.OK && !String.IsNullOrEmpty(dialog.SelectedPath)){
+                path.Text=InstallLocation.SelectedFolder(dialog.SelectedPath);
+                CheckDestination();
+                path.SelectionStart=path.Text.Length;
+                path.ScrollToCaret();
+            }
+        }
+    }
     TextBox notice=new TextBox();
     bool reading;
     internal void ShowConditions(bool open){
         if(running || complete)return;
         reading=open;
-        lead.Visible=folderLabel.Visible=path.Visible=info.Visible=desktop.Visible=!open;
+        lead.Visible=folderLabel.Visible=path.Visible=info.Visible=desktop.Visible=browse.Visible=disk.Visible=!open;
         notice.Visible=open;
         Fill();
         if(open){notice.Select(0,0);notice.ScrollToCaret();notice.Focus();}
@@ -367,10 +428,13 @@ internal sealed class Installer : Form {
         info.Text=T("移除前将逐项核对安装记录。","Each file is checked before removal.");
         action.Text=T("确认卸载","Uninstall");
 #else
-        Text=T("安装 Flowline 7.0","Install Flowline 7.0");
-        title.Text=T("安装 Flowline 7.0","Install Flowline 7.0");
-        lead.Text=T("7.0 使用独立目录，可与 6.3 并存。旧版程序和偏好设置均保留。","Installs 7.0 in its own folder alongside 6.3. Your earlier application and settings stay in place.");
-        info.Text=T("仅当前用户   ·   无需管理员权限   ·   约 ","Current user only   ·   No admin rights   ·   About ")+Files.SizeText(Build.Size);
+        Text=T("安装 Flowline 7.0.1","Install Flowline 7.0.1");
+        title.Text=T("安装 Flowline 7.0.1","Install Flowline 7.0.1");
+        browse.Text=T("浏览…","Browse…");
+        lead.Text=T("输入安装路径，或浏览选择上级文件夹。请选择空文件夹或新目录。",
+            "Enter a new or empty folder, or browse to choose its parent.");
+        info.Text=T("仅当前用户    ·    应用 ","Current user    ·    App ")+Files.SizeText(Build.Size)+
+            T("    ·    另预留 64 MiB","    ·    64 MiB reserve");
         action.Text=T("立即安装","Install");
         terms.Text=reading?T("返回安装选项","Back to options"):T("查看组件条款","Component terms");
         if(reading)title.Text=T("Windows 组件条款","Windows component terms");
@@ -388,7 +452,10 @@ internal sealed class Installer : Form {
         notice.Select(0,0);
         desktop.Text=T("创建桌面快捷方式","Create a desktop shortcut");
 #endif
-        folderLabel.Text=T("应用位置","Application folder");
+        folderLabel.Text=T("安装位置","Installation folder");
+#if !REMOVE
+        CheckDestination();
+#endif
         lang.Text=Files.En?"简体中文":"English";
         cancel.Text=T("取消","Cancel");
 #if REMOVE
@@ -411,7 +478,7 @@ internal sealed class Installer : Form {
         ClientSize=new Size(600,428);
         Place(band,0,0,600,56);
         band.BackColor=ink;
-        brand.Text="FLOWLINE     /    7.0";
+        brand.Text="FLOWLINE     /    "+Build.Version;
         brand.Font=new Font("Segoe UI",13,FontStyle.Bold);
         brand.ForeColor=Color.White; brand.SetBounds(28,15,350,35);band.Controls.Add(brand);
         lang.SetBounds(465,11,106,34);lang.FlatStyle=FlatStyle.Flat;lang.ForeColor=Color.White;
@@ -420,16 +487,40 @@ internal sealed class Installer : Form {
         band.Controls.Add(lang);
         Place(title,28,76,545,38);title.Font=new Font("Microsoft YaHei UI",17,FontStyle.Bold);
         Place(lead,29,121,545,66);lead.ForeColor=Color.FromArgb(76,97,110);
-        Place(folderLabel,29,189,545,23);folderLabel.ForeColor=teal;
+        folderLabel.ForeColor=teal;
+#if REMOVE
+        Place(folderLabel,29,189,545,23);
         Place(path,30,215,540,28);
-        path.ReadOnly=true;path.Text=root;path.BackColor=Color.FromArgb(245,248,249);
+        path.ReadOnly=true;path.BackColor=Color.FromArgb(245,248,249);
+#else
+        lead.Height=44;
+        Place(folderLabel,29,162,545,23);
+        Place(path,30,190,432,28);
+        path.Name="InstallPath";path.TabIndex=0;
+        Place(browse,472,185,98,34);
+        browse.Name="BrowseFolder";browse.TabIndex=1;
+        browse.FlatStyle=FlatStyle.Flat;browse.ForeColor=teal;
+        browse.FlatAppearance.BorderColor=Color.FromArgb(98,160,151);
+        browse.Click+=BrowseFolder;
+        Place(disk,29,224,545,25);disk.Name="DiskSpace";
+        disk.Font=new Font("Microsoft YaHei UI",9.5F,FontStyle.Bold);
+        disk.AutoEllipsis=true;
+        delay.Tick+=delegate{CheckDestination();};
+        FormClosed+=delegate{delay.Dispose();};
+        path.TextChanged+=delegate{QueueCheck();};
+        path.Leave+=delegate{if(!running&&!complete)CheckDestination();};
+#endif
+        path.Text=root;
         path.BorderStyle=BorderStyle.FixedSingle;path.Font=new Font("Segoe UI",9.5F);
         Place(info,29,253,550,28);
         Place(desktop,30,279,540,28);desktop.Checked=true;
 #if REMOVE
         desktop.Visible=false;
 #else
-        desktop.Width=330;
+        desktop.Width=330;desktop.TabIndex=2;
+        info.Font=new Font("Microsoft YaHei UI",9F);info.ForeColor=Color.FromArgb(76,97,110);
+        terms.TabIndex=3;
+        action.Name="InstallNow";action.TabIndex=4;cancel.TabIndex=5;
         Place(notice,30,118,540,149);
         notice.Multiline=true;notice.ReadOnly=true;notice.ScrollBars=ScrollBars.Vertical;
         notice.BackColor=Color.FromArgb(245,248,249);notice.BorderStyle=BorderStyle.FixedSingle;
@@ -470,7 +561,13 @@ internal sealed class Installer : Form {
         bool desk=desktop.Checked;
 #if !REMOVE
         ShowConditions(false);
+        if(!CheckDestination()){path.Focus();return;}
+        path.Text=root;
+        delay.Stop();
         terms.Visible=false;
+        browse.Enabled=false;
+        path.ReadOnly=true;
+        disk.Text=T("正在使用目标磁盘…","Using the selected drive…");
 #endif
         running=true;desktop.Visible=false;bar.Visible=true;action.Enabled=false;cancel.Enabled=false;lang.Enabled=false;
         action.Text=T("处理中…","Working…");
@@ -482,7 +579,14 @@ internal sealed class Installer : Form {
                 running=false;cancel.Enabled=true;cancel.Text=T("关闭","Close");
                 if(error!=null) {
                     status.Text=T("操作未完成，请查看详细信息。","Could not finish. See details.");
-                    bar.Visible=false;action.Visible=false;
+                    bar.Visible=false;
+#if REMOVE
+                    action.Visible=false;
+#else
+                    path.ReadOnly=false;
+                    browse.Enabled=lang.Enabled=desktop.Visible=terms.Visible=true;
+                    Fill();
+#endif
                     MessageBox.Show(this,error.Message,Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);
                     return;
                 }
@@ -492,6 +596,7 @@ internal sealed class Installer : Form {
                 action.Text=T("完成","Finish");cancel.Visible=false;
 #else
                 title.Text=T("Flowline 7.0 已就绪","Flowline 7.0 is ready");
+                disk.Text=T("已安装到所选文件夹。","Installed in your selected folder.");
                 action.Text=T("打开 Flowline","Open Flowline");
 #endif
             }));
@@ -521,7 +626,7 @@ internal static class Program {
                 Files.Guard(Path.IsPathRooted(Files.Home),"无法定位当前用户的本地应用目录。 / Cannot locate the local application data folder.");
                 Requirements.Verify(true);
                 if(!Prerequisites.Ensure())return 2;
-                string root=Path.Combine(Files.Home,Files.Prefix+Guid.NewGuid().ToString("N").Substring(0,12));
+                string root=Files.DefaultLocation;
 #endif
                 ActionPlan.Preview(root);
                 Application.Run(new Installer(root));

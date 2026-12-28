@@ -21,14 +21,14 @@ HERE = Path(__file__).resolve().parent
 CSC = Path(os.environ.get('WINDIR', 'C:/Windows')) / 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
 ICON = HERE.parent / 'app/Flowline.ico'
 LICENSES = HERE.parent / 'licenses'
-SOURCES = ['Setup.cs', 'Requirements.cs', 'Prerequisites.cs', 'Vc10Runtime.cs']
+SOURCES = ['Setup.cs', 'InstallLocation.cs', 'Requirements.cs', 'Prerequisites.cs', 'Vc10Runtime.cs']
 EXE = 'Flowline/Flowline.exe'
 ENGINE = 'Flowline/_internal/engine/swmm5.exe'
 OLD_EXE_SHA256 = 'cd45f24d107bdd9784e9cec2bd438a4930c57126aa84f4e61c4f08733c243191'
 ENGINE_SHA256 = '217e16a3f8aab809ed188a7fe9e65361d3277540c5496fdaf1ce6caa36790530'
 REQUIRED = (EXE, ENGINE, 'Flowline/licenses/Python.txt', 'Flowline/_internal/ui/index.html',
             'Flowline/_internal/ui/cartography7.js', 'Flowline/_internal/ui/print7.js')
-BASENAME = 'Flowline-7.0'
+BASENAME = 'Flowline-7.0.1'
 MAX_FILE = 2**31 - 1
 BLOCK = 1024 * 1024
 
@@ -227,7 +227,7 @@ def compile_setup(job, payload, rows, test):
     n = sum(row[1] for row in rows)
     (job / 'Build.cs').write_text(
         'internal static class Build {\n'
-        'internal const string Version="7.0", Version4="7.0.0.0", '
+        'internal const string Version="7.0.1", Version4="7.0.1.0", '
         f'Id="{digest[:16]}", Digest="{digest}", IndexHash="{index_hash}";\n'
         f'internal const int Count={len(rows)}; internal const long Size={n}L, ZipSize={payload.stat().st_size}L;\n'
         '}\n', 'ascii')
@@ -266,7 +266,7 @@ def compile_setup(job, payload, rows, test):
         z.write(setup, setup.name)
     setup_hash = sha(setup)
     check_zip(out, [(setup_hash, setup.stat().st_size, setup.name)])
-    return dict(version='7.0', mode='compile-fixture' if test else 'production-static-check',
+    return dict(version='7.0.1', mode='compile-fixture' if test else 'production-static-check',
                 files=len(rows), installed_bytes=n, zip_bytes=payload.stat().st_size, package_sha256=digest,
                 setup_bytes=setup.stat().st_size, setup_sha256=setup_hash, output=out.name, output_sha256=sha(out),
                 helper_sha256=helper_hash, index_sha256=index_hash, exe_sha256=next(h for h, _, k in rows if k == EXE),

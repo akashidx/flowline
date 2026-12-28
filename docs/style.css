@@ -289,3 +289,14 @@ html:lang(zh-CN) .btn,html:lang(zh-CN) nav,html:lang(zh-CN) .mini{font-family:va
 }
 @media(min-width:721px){.description7{display:none}}
 @media(max-width:365px){.controls7 button{font-size:13px}.controls7 button .mono{display:none}.controls7 button{grid-template-columns:1fr}}
+
+/* Windows installer */
+.setup701{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,45%);align-items:center;gap:var(--gutter);margin-top:32px;padding:var(--gutter);background:var(--soft);border:1px solid var(--line);scroll-margin-top:56px}
+.setup701 h3{margin:12px 0 16px}
+.setup701 p{margin-top:12px;font-size:15px;line-height:1.75}
+.setup701 code{display:inline;padding:0;font:inherit;color:var(--tone);overflow-wrap:anywhere}
+.setup701 .mainimg{border:1px solid var(--line)}
+.setup701 .setupcaption{display:flex;align-items:center;justify-content:space-between;font-size:11px;padding-left:12px;background:var(--card)}
+.setup701 .expand{position:static;padding:7px}
+@media(max-width:780px){.setup701{grid-template-columns:1fr;gap:18px;margin-top:24px}.setup701 p{font-size:14px}}
+@media(max-width:365px){.signature{font-size:24px}.duo .btn,.duo .btn.primary{font-size:13px;padding-inline:14px}}

@@ -22,12 +22,12 @@ class Review(unittest.TestCase):
             b.safe(good)
 
     def test_isolation(self):
-        source = (b.HERE/'Setup.cs').read_text('utf8')
+        source = (b.HERE/'Setup.cs').read_text('utf8')+(b.HERE/'InstallLocation.cs').read_text('utf8')
         for required in ('"Programs","Flowline-7.0"', 'Key=Uninstall+@"\\Flowline-7.0";',
                          'Name="Flowline 7.0"', 'LinkTitles={Name,Name,Name+" - Uninstall"}',
                          'if(!Files.NoEntry(path)) return null;', 'FileMode.CreateNew', 'Directory.Move(stage,root)',
                          'Files.Guard(current==null', 'Files.Guard(Files.NoEntry(root)', 'Files.Guard(reg.ValueCount==0',
-                         'Application.ExecutablePath,Files.Helper', 'Path.GetDirectoryName(root),Home',
+                         'Application.ExecutablePath,Files.Helper', 'InstallLocation.VerifyIdentity(root,key)', 'InstallLocation.CheckSpace(root)', 'CreateStageName(root)', 'new FolderBrowserDialog()', 'AvailableFreeSpace', 'DriveType.Fixed', 'InstallLocation.Commit(root,stage,existing)',
                          'Files.Unchanged(path,ent)', 'Registry.CurrentUser.DeleteSubKey(Files.Key,false)',
                          'string Exe="Flowline/Flowline.exe"', 'Local\\Flowline70Setup_Desktop'):
             self.assertIn(required, source)
@@ -53,7 +53,7 @@ class Review(unittest.TestCase):
                 b.audit_notices([r for r in rows if not r[2].endswith('/' + omit)])
 
     def test_release_names_and_controls(self):
-        self.assertEqual(b.BASENAME, 'Flowline-7.0')
+        self.assertEqual(b.BASENAME, 'Flowline-7.0.1')
         setup = (b.HERE/'Setup.cs').read_text('utf8')
         for name in ('安装 Flowline 7.0', '卸载 Flowline 7.0', '查看组件条款', '立即安装',
                      'Flowline 7.0 已就绪', '打开 Flowline', '确认卸载', '已完成卸载',
@@ -66,7 +66,7 @@ class Review(unittest.TestCase):
         if JOB is not None:
             import json
             info = json.loads((JOB/'result.json').read_bytes())
-            self.assertEqual(info['version'],'7.0')
+            self.assertEqual(info['version'],'7.0.1')
             self.assertEqual(info['mode'],'compile-fixture')
             self.assertFalse(info['installer_run'] or info['uninstaller_run'])
             self.assertEqual(info['compiler_inputs'],{n:b.sha(b.HERE/n) for n in b.SOURCES+['build.py']})
